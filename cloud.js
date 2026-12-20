@@ -87,7 +87,7 @@ const loc=(await lib()).filter(n=>!inCloud.has(n));if(loc.length){box.append(mk(
 if(!(r.data||[]).length&&!loc.length)box.append(mk('p',{textContent:'Non hai ancora musei. Creane uno e salvalo: comparirà qui.'}))}
 
 /* ---------- musei pubblici nel carosello ---------- */
-const NAME2SLUG={'Renoir · la gioia di dipingere':'renoir','Tiziano · il colore di Venezia':'tiziano','Tiziano Vecellio':'tizvec','Amedeo Modigliani':'modigliani','11 settembre 2001':'s11','Beato Angelico · la luce che prega':'angelico'};
+const NAME2SLUG={'Renoir · la gioia di dipingere':'renoir','Tiziano · il colore di Venezia':'tiziano','Tiziano Vecellio':'tizvec','Amedeo Modigliani':'modigliani','11 settembre 2001':'s11','Patagonia':'patagonia','Beato Angelico · la luce che prega':'angelico'};
 async function fetchRates(){if(!sb)return;try{let ok=false;try{const r=await fetch(SB_URL+'/rest/v1/rpc/museum_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});if(r.ok){const rows=await r.json();const m={};for(const e of rows||[])if(e.votes>0)m[e.key]={avg:+e.avg,n:+e.votes};rateMap=m;ok=true}}catch(e){}
 if(ok)return;const r=await sb.from('guestbook').select('museum_id,slug,stars').not('stars','is',null).limit(10000);if(r.error)return;const a={};for(const e of r.data||[]){const k=e.slug||e.museum_id;(a[k]=a[k]||[]).push(e.stars)}rateMap={};for(const k in a)rateMap[k]={avg:a[k].reduce((x,y)=>x+y,0)/a[k].length,n:a[k].length}}catch(e){}}
 /* visitatori: un conteggio per browser e per museo */
@@ -109,7 +109,7 @@ const _save=window.save;window.save=function(k,v){const r=_save.apply(this,argum
 window.onDelKey=k=>{if(muted||!user||typeof k!=='string'||!k.startsWith('m:'))return;const n=k.slice(2),id=cidMap[n];if(!id)return;sb.from('museums').delete().eq('id',id).then(()=>{delete cidMap[n];delKey('cid:'+n);delKey('cts:'+n)})};
 const _ap=window.applyRec;window.applyRec=function(r){pendSlug=null;curSlug=null;curCloudId=r&&(r.cloudId||cidMap[r.name])||null;return _ap.apply(this,arguments)};
 const _en=window.enter;window.enter=function(edit){if(pendSlug){curSlug=pendSlug;curCloudId=null;pendSlug=null}else if(!curCloudId||edit)curSlug=null;return _en.apply(this,arguments)};
-for(const[fn,key]of[['openRenoir','renoir'],['openTiziano','tiziano'],['openTV','tizvec'],['openMD','modigliani'],['openS11','s11'],['openAngelico','angelico']]){const o=window[fn];if(typeof o!=='function')continue;window[fn]=function(edit){if(!edit){curCloudId=null;pendSlug=key;setTimeout(()=>{if(pendSlug===key)pendSlug=null},90000);track(key)}return o.apply(this,arguments)}}
+for(const[fn,key]of[['openRenoir','renoir'],['openTiziano','tiziano'],['openTV','tizvec'],['openMD','modigliani'],['openS11','s11'],['openPatagonia','patagonia'],['openAngelico','angelico']]){const o=window[fn];if(typeof o!=='function')continue;window[fn]=function(edit){if(!edit){curCloudId=null;pendSlug=key;setTimeout(()=>{if(pendSlug===key)pendSlug=null},90000);track(key)}return o.apply(this,arguments)}}
 const _vis=window.visitUI;window.visitUI=async function(){await fetchRates();await _vis.apply(this,arguments);await addCloudItems()};
 const _rt=window.ratingOf;window.ratingOf=async function(id){const c=id&&(NAME2SLUG[id]||gbMap[id]);if(c&&rateMap[c])return rateMap[c];return _rt.apply(this,arguments)};
 const gbT=()=>curCloudId?{col:'museum_id',val:curCloudId}:curSlug?{col:'slug',val:curSlug}:null;

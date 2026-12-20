@@ -609,7 +609,7 @@ function emptyState(){N=16;S=40;map=Array.from({length:N},(_,y)=>Array.from({len
 let curCat='',curAge='tutti';
 function applyRec(r){curCat=r.cat||'';curAge=r.age||'tutti';curAuthor=r.author||'';map=r.map;N=map.length;S=640/N;start=r.start;col=r.col||{};sty=r.sty||{};def=r.def||{...BASE};deco=r.deco||{};deco.arrows=deco.arrows||{};deco.ropes=deco.ropes||{};if(!deco.lights)deco.lights=defLights();ropesV2(deco);art=r.art||{};tex={};curName=r.name||''}
 const lib=()=>new Promise(ok=>{if(!db)return ok([]);const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>ok(q.result.filter(k=>String(k).startsWith('m:')).map(k=>k.slice(2)));q.onerror=()=>ok([])});
-const delKey=k=>{if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}};
+const delKey=k=>{if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}if(window.onDelKey)window.onDelKey(k)};
 function enter(edit){mTitle=lastPlan;lastPlan='';eyeH=EYE;N=map.length;S=640/N;ro=!edit;if($('#d').open)$('#d').close();document.body.classList.toggle('ro',ro);$('#home').hidden=true;$('#be').hidden=ro;$('#bsave').hidden=ro;$('#bmc').hidden=ro;$('#new').hidden=ro;
 $('#cw').value=def.wall;$('#cf').value=def.floor;$('#cc').value=def.ceil||'#eeebe0';$('#mw').value=(def.mat||{}).w||'cl';$('#mf').value=(def.mat||{}).f||'pk';$('#mcm').value=(def.mat||{}).c||'li';syncArtC();if(edit){save('art',art);saveMap()}
 tool='muro';document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='muro'));selL=selR=null;$('#help').textContent=help.muro;updOpt();
@@ -1083,6 +1083,6 @@ if(!db){e.textContent='Il salvataggio non è disponibile in questo browser.';ret
 if(name!==curName&&!ovw&&(await lib()).includes(name)){ovw=true;e.textContent='Esiste già un museo con questo nome. Tocca Salva per sostituirlo.';return}
 curName=name;curCat=$('#svc').value;curAge=$('#sva').value;if(!curAuthor)curAuthor=authorNow();updTop();saveMap();save('art',art);delKey('meta:'+name);save('m:'+name,{name,cat:curCat,age:curAge,author:curAuthor,map,start,col,def,deco,sty,art});$('#sv').close();const b=$('#bsave');b.textContent='Salvato ✓';setTimeout(()=>b.textContent='Salva',1800)};
 (async()=>{db=await idb();emptyState();if(!init3D())return;ready=true;$('#help').textContent=help.muro;place();resize();hud();new ResizeObserver(resize).observe($('#stage'));home()})();
-</script><script src="angelico.js"></script></body></html>
+</script><script src="angelico.js"></script><script src="cloud.js"></script></body></html>
 
 </body></html>

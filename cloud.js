@@ -3,7 +3,7 @@
 'use strict';
 const SB_URL='https://lbengyhgfgtykjycwbck.supabase.co',SB_KEY='sb_publishable_wGjyNCoSlq0UVkK3qEPrMg_RXiXQHpM',BUCKET='museum-images';
 const PFX=window.__fakeSb?'data:':SB_URL+'/storage/v1/object/public/'+BUCKET+'/',okUrl=u=>typeof u==='string'&&u.startsWith(PFX),TA=['Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array'];
-let sb=null,user=null,cidMap={},gbMap={},rateMap={},curCloudId=null,pendVis='',muted=false,mode='in',busy=false;
+let sb=null,user=null,cidMap={},gbMap={},rateMap={},curCloudId=null,curSlug=null,pendSlug=null,pendVis='',muted=false,mode='in',busy=false;
 const q=s=>document.querySelector(s),mk=(t,p,x)=>{const e=document.createElement(t);if(p)Object.assign(e,p);if(x)e.append(...[].concat(x));return e};
 const siteRoot=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
 const ERR={'Invalid login credentials':'Email o password non corretti.','User already registered':'Esiste già un account con questa email.','Email not confirmed':'Conferma prima la tua email: controlla la posta.','Password should be at least 6 characters':'La password deve avere almeno 6 caratteri.','Unable to validate email address: invalid format':'L’indirizzo email non è valido.'};
@@ -87,27 +87,36 @@ const loc=(await lib()).filter(n=>!inCloud.has(n));if(loc.length){box.append(mk(
 if(!(r.data||[]).length&&!loc.length)box.append(mk('p',{textContent:'Non hai ancora musei. Creane uno e salvalo: comparirà qui.'}))}
 
 /* ---------- musei pubblici nel carosello ---------- */
-async function fetchRates(){if(!sb)return;try{const r=await sb.from('guestbook').select('museum_id,stars').not('stars','is',null).limit(10000);if(r.error)return;const a={};for(const e of r.data||[]){(a[e.museum_id]=a[e.museum_id]||[]).push(e.stars)}rateMap={};for(const k in a)rateMap[k]={avg:a[k].reduce((x,y)=>x+y,0)/a[k].length,n:a[k].length}}catch(e){}}
-async function openCloud(id,title){if(!sb)await loadSb();if(!sb){toast('Serve la connessione a internet.');return}loadShow('Scarico il museo…');try{const d=await sb.from('museums').select('data,title,age').eq('id',id).single();if(d.error||!d.data)throw d.error||new Error('Museo non trovato.');if(d.data.age&&d.data.age!=='tutti'){loadHide();if(!(await ageGate(d.data.age)))return;loadShow('Scarico il museo…')}let n=0,tot=countMk(d.data.data)||1;const rec=await dec(d.data.data,{},()=>{n++;if(window.loadProg)loadProg(Math.min(.95,n/tot),'Scarico le opere… '+n+'/'+tot)});rec.name=d.data.title;rec.cloudId=id;applyRec(rec);enter(false)}catch(e){toast('Non riesco a scaricare il museo: '+errTxt(e))}finally{loadHide()}}
+const NAME2SLUG={'Renoir · la gioia di dipingere':'renoir','Tiziano · il colore di Venezia':'tiziano','Tiziano Vecellio':'tizvec','Amedeo Modigliani':'modigliani','11 settembre 2001':'s11','Beato Angelico · la luce che prega':'angelico'};
+async function fetchRates(){if(!sb)return;try{let ok=false;try{const r=await fetch(SB_URL+'/rest/v1/rpc/museum_stats',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}'});if(r.ok){const rows=await r.json();const m={};for(const e of rows||[])if(e.votes>0)m[e.key]={avg:+e.avg,n:+e.votes};rateMap=m;ok=true}}catch(e){}
+if(ok)return;const r=await sb.from('guestbook').select('museum_id,slug,stars').not('stars','is',null).limit(10000);if(r.error)return;const a={};for(const e of r.data||[]){const k=e.slug||e.museum_id;(a[k]=a[k]||[]).push(e.stars)}rateMap={};for(const k in a)rateMap[k]={avg:a[k].reduce((x,y)=>x+y,0)/a[k].length,n:a[k].length}}catch(e){}}
+/* visitatori: un conteggio per browser e per museo */
+function vid(){let v='';try{v=localStorage.getItem('mm_vid')||'';if(!v){v=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('mm_vid',v)}}catch(e){v='anon'+Date.now()}return v}
+async function track(key){if(!key)return;try{if(localStorage.getItem('mm_seen_'+key))return}catch(e){}
+try{const r=await fetch(SB_URL+'/rest/v1/visits?on_conflict=key,visitor',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'resolution=ignore-duplicates,return=minimal'},body:JSON.stringify({key,visitor:vid()})});if(r.ok){try{localStorage.setItem('mm_seen_'+key,'1')}catch(e){}}}catch(e){}}
+async function openCloud(id,title){if(!sb)await loadSb();if(!sb){toast('Serve la connessione a internet.');return}loadShow('Scarico il museo…');try{const d=await sb.from('museums').select('data,title,age').eq('id',id).single();if(d.error||!d.data)throw d.error||new Error('Museo non trovato.');if(d.data.age&&d.data.age!=='tutti'){loadHide();if(!(await ageGate(d.data.age)))return;loadShow('Scarico il museo…')}let n=0,tot=countMk(d.data.data)||1;const rec=await dec(d.data.data,{},()=>{n++;if(window.loadProg)loadProg(Math.min(.95,n/tot),'Scarico le opere… '+n+'/'+tot)});rec.name=d.data.title;rec.cloudId=id;track(id);applyRec(rec);enter(false)}catch(e){toast('Non riesco a scaricare il museo: '+errTxt(e))}finally{loadHide()}}
 async function addCloudItems(){if(!sb)return;try{const r=await sb.from('museums').select('id,title,subtitle,category,age,author,thumb,owner').eq('visibility','public').order('updated_at',{ascending:false}).limit(100);if(r.error)return;
 const mine=new Set(Object.values(cidMap)),have=new Set(visItems.map(i=>i.t+'|'+(i.a||'')));let add=0;
 for(const m of r.data||[]){if(mine.has(m.id)||(user&&m.owner===user.id))continue;const it={t:m.title,s:m.subtitle||'',c:m.category||'PERSONALE',age:m.age||'tutti',a:m.author||'',gb:'cloud:'+m.id,img:okUrl(m.thumb)?m.thumb:null,r:rateMap[m.id]||{avg:0,n:0}};const f=()=>openCloud(m.id,m.title);it.fn=it.age!=='tutti'?()=>ageGate(it.age).then(ok=>{if(ok)return f()}):f;visItems.push(it);add++}
 if(add)renderVis()}catch(e){}}
 
 /* ---------- guestbook condiviso ---------- */
-async function cloudGb(id){const r=await sb.from('guestbook').select('name,message,stars,created_at').eq('museum_id',id).order('created_at',{ascending:true}).limit(300);if(r.error)throw r.error;return(r.data||[]).map(e=>({n:e.name,m:e.message||'',t:Date.parse(e.created_at)||Date.now(),...(e.stars?{r:e.stars}:{})}))}
+async function cloudGb(t){const r=await sb.from('guestbook').select('name,message,stars,created_at').eq(t.col,t.val).order('created_at',{ascending:true}).limit(300);if(r.error)throw r.error;return(r.data||[]).map(e=>({n:e.name,m:e.message||'',t:Date.parse(e.created_at)||Date.now(),...(e.stars?{r:e.stars}:{})}))}
 
 /* ---------- aggancio all'app ---------- */
 function hook(){
 const _save=window.save;window.save=function(k,v){const r=_save.apply(this,arguments);if(!muted&&user&&typeof k==='string'&&k.startsWith('m:')&&v&&v.map)schedulePush(k.slice(2),v);return r};
 window.onDelKey=k=>{if(muted||!user||typeof k!=='string'||!k.startsWith('m:'))return;const n=k.slice(2),id=cidMap[n];if(!id)return;sb.from('museums').delete().eq('id',id).then(()=>{delete cidMap[n];delKey('cid:'+n);delKey('cts:'+n)})};
-const _ap=window.applyRec;window.applyRec=function(r){curCloudId=r&&(r.cloudId||cidMap[r.name])||null;return _ap.apply(this,arguments)};
+const _ap=window.applyRec;window.applyRec=function(r){pendSlug=null;curSlug=null;curCloudId=r&&(r.cloudId||cidMap[r.name])||null;return _ap.apply(this,arguments)};
+const _en=window.enter;window.enter=function(edit){if(pendSlug){curSlug=pendSlug;curCloudId=null;pendSlug=null}else if(!curCloudId||edit)curSlug=null;return _en.apply(this,arguments)};
+for(const[fn,key]of[['openRenoir','renoir'],['openTiziano','tiziano'],['openTV','tizvec'],['openMD','modigliani'],['openS11','s11'],['openAngelico','angelico']]){const o=window[fn];if(typeof o!=='function')continue;window[fn]=function(edit){if(!edit){curCloudId=null;pendSlug=key;setTimeout(()=>{if(pendSlug===key)pendSlug=null},90000);track(key)}return o.apply(this,arguments)}}
 const _vis=window.visitUI;window.visitUI=async function(){await fetchRates();await _vis.apply(this,arguments);await addCloudItems()};
-const _rt=window.ratingOf;window.ratingOf=async function(id){const c=id&&gbMap[id];if(c&&rateMap[c])return rateMap[c];return _rt.apply(this,arguments)};
-const _gr=window.gbRender;window.gbRender=async function(){if(curCloudId&&sb){try{const a=await cloudGb(curCloudId);muted=true;try{_save('gb:'+gbId(),a)}finally{muted=false}}catch(e){}}return _gr.apply(this,arguments)};
-const _ok=q('#gbok').onclick;q('#gbok').onclick=async function(){if(!(curCloudId&&sb))return _ok.apply(this,arguments);const n=q('#gbn').value.trim().slice(0,40),m=q('#gbm').value.trim().slice(0,400),e=q('#gbe');if(!m&&!gbV){e.textContent='Scrivi un messaggio o scegli un voto.';return}
-const r=await sb.from('guestbook').insert({museum_id:curCloudId,name:n||'Anonimo',message:m,stars:gbV||null});if(r.error){e.textContent='Non riesco a firmare: '+errTxt(r.error);return}if(n)_save('gbname',n);q('#gbm').value='';gbV=0;gbStars();e.textContent='';await gbRender()};
-const _cl=q('#gbc').onclick;q('#gbc').onclick=async function(){if(!(curCloudId&&sb))return _cl.apply(this,arguments);const b=q('#gbc');if(!window.__gbA){window.__gbA=1;b.textContent='Sicuro?';setTimeout(()=>{window.__gbA=0;b.textContent='Svuota il libro'},3000);return}window.__gbA=0;b.textContent='Svuota il libro';await sb.from('guestbook').delete().eq('museum_id',curCloudId);gbRender()};
+const _rt=window.ratingOf;window.ratingOf=async function(id){const c=id&&(NAME2SLUG[id]||gbMap[id]);if(c&&rateMap[c])return rateMap[c];return _rt.apply(this,arguments)};
+const gbT=()=>curCloudId?{col:'museum_id',val:curCloudId}:curSlug?{col:'slug',val:curSlug}:null;
+const _gr=window.gbRender;window.gbRender=async function(){const T=gbT();if(T&&sb){try{const a=await cloudGb(T);muted=true;try{_save('gb:'+gbId(),a)}finally{muted=false}}catch(e){}}return _gr.apply(this,arguments)};
+const _ok=q('#gbok').onclick;q('#gbok').onclick=async function(){const T=gbT();if(!(T&&sb))return _ok.apply(this,arguments);const n=q('#gbn').value.trim().slice(0,40),m=q('#gbm').value.trim().slice(0,400),e=q('#gbe');if(!m&&!gbV){e.textContent='Scrivi un messaggio o scegli un voto.';return}
+const r=await sb.from('guestbook').insert({[T.col]:T.val,name:n||'Anonimo',message:m,stars:gbV||null});if(r.error){if(T.col==='slug')return _ok.apply(this,arguments);e.textContent='Non riesco a firmare: '+errTxt(r.error);return}if(n)_save('gbname',n);q('#gbm').value='';gbV=0;gbStars();e.textContent='';await gbRender()};
+const _cl=q('#gbc').onclick;q('#gbc').onclick=async function(){const T=gbT();if(!(T&&sb))return _cl.apply(this,arguments);const b=q('#gbc');if(!window.__gbA){window.__gbA=1;b.textContent='Sicuro?';setTimeout(()=>{window.__gbA=0;b.textContent='Svuota il libro'},3000);return}window.__gbA=0;b.textContent='Svuota il libro';await sb.from('guestbook').delete().eq(T.col,T.val);gbRender()};
 q('#hac').onclick=openAcct;
 /* visibilità nel dialogo "Salva il museo" */
 const sva=q('#sva');if(sva&&!q('#svv')){const s=mk('select',{id:'svv',hidden:!user});s.setAttribute('aria-label','Visibilità online');s.innerHTML='<option value="">Online: come prima (privato se nuovo)</option><option value="private">Online: privato</option><option value="public">Online: pubblico</option>';s.onchange=()=>{pendVis=s.value};sva.after(s)}
@@ -116,6 +125,6 @@ async function start(){let t=0;while(!db){if(++t>100)return;await new Promise(r=
 hook();await loadSb();if(!sb)return;
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){mode='new';acctDialog();fillAcct();q('#cxs').textContent='';q('#cxd').showModal();return}if(ev==='SIGNED_OUT'&&user)setUser(null)});
 try{const r=await sb.auth.getSession();if(r.data&&r.data.session)await setUser(r.data.session.user)}catch(e){}}
-let readyP=Promise.resolve();window.MMcloud={push,pullOwn,openAcct,openCloud,openMine:()=>user?openMy():openAcct(),get ready(){return readyP},state:()=>({user:user&&user.id,cidMap,gbMap,curCloudId})};
+let readyP=Promise.resolve();window.MMcloud={push,pullOwn,openAcct,openCloud,openMine:()=>user?openMy():openAcct(),get ready(){return readyP},state:()=>({user:user&&user.id,cidMap,gbMap,curSlug,pendSlug,curCloudId})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{readyP=start()});else readyP=start();
 })();

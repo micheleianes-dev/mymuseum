@@ -1086,12 +1086,12 @@ function postHdr(){if(!EMB||!$('#load').hidden)return;const show=!(document.body
 if(EMB){const mo=new MutationObserver(postHdr);addEventListener('load',()=>{for(const[sel,at]of[['body','class'],['#mc','hidden'],['#load','hidden']]){const e=document.querySelector(sel);if(e)mo.observe(e,{attributes:true,attributeFilter:[at]})}setTimeout(postHdr,300)})}
 function toSite(){const d=$('#lgd');if(d&&!d.open)d.showModal()}
 function relGL(){try{document.querySelectorAll('canvas').forEach(cv=>{let gl=null;try{gl=cv.getContext('webgl2')||cv.getContext('webgl')}catch(e){}const x=gl&&gl.getExtension&&gl.getExtension('WEBGL_lose_context');if(x)try{x.loseContext()}catch(e){}})}catch(e){}}window.relGL=relGL;addEventListener('pagehide',relGL);
-function armEmb(){if(EMB)window.home=function(){try{stopVideo();held.clear()}catch(x){}relGL();try{parent.postMessage({mm:'close'},'*')}catch(x){}}}
+function armEmb(){if(EMB)window.home=function(){if(!window.mmGo)return;try{stopVideo();held.clear()}catch(x){}relGL();try{parent.postMessage({mm:'close'},'*')}catch(x){}}}
 const VISIT={renoir:()=>openRenoir(false),tiziano:()=>openTiziano(false),tizvec:()=>openTV(false),modigliani:()=>openMD(false),s11:()=>openS11(false),angelico:()=>window.openAngelico&&window.openAngelico(false)};
 async function route(){try{await route0()}finally{document.documentElement.classList.remove("boot")}}
 async function route0(){const h=decodeURIComponent((location.hash||'').slice(1));if(!h||/^(access_token|refresh_token|error|type)=/.test(h)||h.includes('access_token='))return;
 const i=h.indexOf('='),k=i<0?h:h.slice(0,i),v=i<0?'':h.slice(i+1);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}armEmb();if(EMB&&k==='mine')document.addEventListener('close',()=>{setTimeout(()=>{if(!document.querySelector('dialog[open]'))try{parent.postMessage({mm:'close'},'*')}catch(x){}},80)},true);
-for(let t=0;t<100&&!(db&&ready);t++)await new Promise(r=>setTimeout(r,50));if(!(db&&ready))return;
+for(let t=0;t<200&&!(db&&ready);t++)await new Promise(r=>setTimeout(r,50));window.mmGo=true;if(!(db&&ready))return;
 try{if(k==='visit'){const f=VISIT[v];if(!f)return;if(v==='s11'&&!(await ageGate('14')))return;await f()}
 else if(k==='cloud'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await MMcloud.openCloud(v)}
 else if(k==='mine'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await MMcloud.openMine()}

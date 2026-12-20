@@ -180,7 +180,7 @@ function create(){if(appOpen)return;openApp('create')}
 /* il Museum creator si apre dentro il sito */
 let appOpen=false;
 function openApp(h){['#dInfo','#dMine','#dShow'].forEach(x=>$(x).close());const w=$('#ifw'),f=document.createElement('iframe');w.innerHTML='';f.id='appf';f.title='Museoon';f.allow='fullscreen; autoplay';f.src='app.html?embed=1#'+h;w.append(f);$('#oh').hidden=/^(visit|cloud)=/.test(h);$('#appw').hidden=false;document.documentElement.style.overflow='hidden';if(!appOpen){appOpen=true;try{history.pushState({mm:1},'')}catch(e){}}}
-function closeApp(back){if(!appOpen)return;appOpen=false;$('#appw').hidden=true;$('#ifw').innerHTML='';document.documentElement.style.overflow='';loadCloud();loadStats();if(back){try{if(history.state&&history.state.mm)history.back()}catch(e){}}}
+function closeApp(back){if(!appOpen)return;appOpen=false;$('#appw').hidden=true;try{const f=$('#appf');if(f&&f.contentWindow){if(f.contentWindow.relGL)f.contentWindow.relGL();f.src='about:blank'}}catch(e){}$('#ifw').innerHTML='';document.documentElement.style.overflow='';loadCloud();loadStats();if(back){try{if(history.state&&history.state.mm)history.back()}catch(e){}}}
 addEventListener('message',e=>{const f=$('#appf');if(!(f&&e.source===f.contentWindow&&e.data))return;if(e.data.mm==='close')closeApp(true);else if(e.data.mm==='hdr')$('#oh').hidden=!e.data.show});
 addEventListener('popstate',()=>{if(appOpen)closeApp(false)});
 (()=>{const h=document.querySelector('body>header').cloneNode(true),w=el('div');h.querySelector('a[href="./"]').onclick=e=>{e.preventDefault();closeApp(true)};h.querySelector('a[href="#catalogo"]').onclick=e=>{e.preventDefault();closeApp(true);setTimeout(()=>$('#catalogo').scrollIntoView(),60)};w.append(h);$('#oh').append(w)})();

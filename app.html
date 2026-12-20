@@ -1085,7 +1085,8 @@ const EMB=window.self!==window.top;if(EMB){document.documentElement.classList.ad
 function postHdr(){if(!EMB||!$('#load').hidden)return;const show=!(document.body.classList.contains('vw')&&$('#mc').hidden);try{parent.postMessage({mm:'hdr',show},'*')}catch(x){}}
 if(EMB){const mo=new MutationObserver(postHdr);addEventListener('load',()=>{for(const[sel,at]of[['body','class'],['#mc','hidden'],['#load','hidden']]){const e=document.querySelector(sel);if(e)mo.observe(e,{attributes:true,attributeFilter:[at]})}setTimeout(postHdr,300)})}
 function toSite(){const d=$('#lgd');if(d&&!d.open)d.showModal()}
-function armEmb(){if(EMB)window.home=function(){try{parent.postMessage({mm:'close'},'*')}catch(x){}}}
+function relGL(){try{document.querySelectorAll('canvas').forEach(cv=>{let gl=null;try{gl=cv.getContext('webgl2')||cv.getContext('webgl')}catch(e){}const x=gl&&gl.getExtension&&gl.getExtension('WEBGL_lose_context');if(x)try{x.loseContext()}catch(e){}})}catch(e){}}window.relGL=relGL;addEventListener('pagehide',relGL);
+function armEmb(){if(EMB)window.home=function(){try{stopVideo();held.clear()}catch(x){}relGL();try{parent.postMessage({mm:'close'},'*')}catch(x){}}}
 const VISIT={renoir:()=>openRenoir(false),tiziano:()=>openTiziano(false),tizvec:()=>openTV(false),modigliani:()=>openMD(false),s11:()=>openS11(false),angelico:()=>window.openAngelico&&window.openAngelico(false)};
 async function route(){try{await route0()}finally{document.documentElement.classList.remove("boot")}}
 async function route0(){const h=decodeURIComponent((location.hash||'').slice(1));if(!h||/^(access_token|refresh_token|error|type)=/.test(h)||h.includes('access_token='))return;

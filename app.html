@@ -301,7 +301,7 @@ function props(){const pr=deco.props||{},keys=Object.keys(pr).filter(k=>{const[x
 const A=newAcc(),box=new THREE.BoxGeometry(1,1,1),sph=new THREE.SphereGeometry(1,8,6),cyl=new THREE.CylinderGeometry(1,1,1,18),Y=new THREE.Vector3(0,1,0),V=THREE.Vector3;
 const part=(o,g,hex,cx,cy,cz,la,hh,lb,ax,az)=>{const k=Math.min(1,.55+lum(cx,.4,cz,0,1,0)*.5),c=new THREE.Color(hex).multiplyScalar(k),q=new THREE.Quaternion().setFromAxisAngle(Y,Math.atan2(-az,ax));addG(A,g,c,new THREE.Matrix4().compose(new V(cx,cy,cz),q,new V(la,hh,lb)))};
 for(const key of keys){const[x,y]=key.split(',').map(Number),p=pr[key],d=p.d||0,fx=DX[d],fz=DY[d],ax=fz,az=-fx,X=x+.5,Z=y+.5,at=(u,v)=>[X+ax*u+fx*v,Z+az*u+fz*v];
-if(p.t==='pillar'){part(0,cyl,'#c9c2b2',X,.07,Z,.29,.14,.29,ax,az);part(0,cyl,'#dcd6c9',X,.9,Z,.2,1.8,.2,ax,az);part(0,cyl,'#c9c2b2',X,WALLH-.07,Z,.29,.14,.29,ax,az)}
+if(p.t==='pillar'){part(0,cyl,'#c9c2b2',X,.07,Z,.145,.14,.145,ax,az);part(0,cyl,'#dcd6c9',X,.9,Z,.1,1.8,.1,ax,az);part(0,cyl,'#c9c2b2',X,WALLH-.07,Z,.145,.14,.145,ax,az)}
 else if(p.t==='gate'){for(const sg of[-1,1]){const[px,pz]=at(.4*sg,0),[qx,qz]=at(.27*sg,0);part(0,box,'#3a3d44',px,.5,pz,.09,1,.09,ax,az);part(0,box,'#b3122c',qx,.55,qz,.26,.035,.035,ax,az);part(0,sph,'#2fd06b',px,1.03,pz,.04,.04,.04,ax,az)}
 const[bx,bz]=at(0,0);part(0,box,'#c9a227',bx,1.1,bz,.98,.12,.12,ax,az)}
 else if(p.t==='exit'){const dr=(u,v,y,la,hh,lb,hex)=>{const[qx,qz]=at(u,v);part(0,box,hex,qx,y,qz,la,hh,lb,ax,az)};
@@ -520,7 +520,7 @@ if(art[key]?.some(i=>i.k==='sign')){gx.fillStyle='#fff';gx.fillRect(mx-7,my-7,14
 if(deco.arrows[key]){gx.fillStyle='#ffe27a';gx.font='bold 13px sans-serif';gx.fillText(deco.arrows[key],mx,my)}}
 for(const k in deco.ropes){const[x,y,s]=k.split(',').map(Number);if(map[y]?.[x]!==0)continue;const w=s%2?7:S*.8,h=s%2?S*.8:7;gx.fillStyle='#e0223f';gx.fillRect((x+.5+DX[s]*.22)*S-w/2,(y+.5+DY[s]*.22)*S-h/2,w,h);if(k===selR){gx.strokeStyle='#17120a';gx.lineWidth=3;gx.strokeRect(x*S+3,y*S+3,S-7,S-7)}}
 for(const k in(deco.thin||{})){const[x,y,s]=k.split(',').map(Number);if(map[y]?.[x]!==0||map[y+(s===2?1:0)]?.[x+(s===1?1:0)]!==0)continue;gx.fillStyle='#2b2b30';if(s===1)gx.fillRect((x+1)*S-3,y*S,6,S);else gx.fillRect(x*S,(y+1)*S-3,S,6)}
-for(const k in(deco.props||{})){if(deco.props[k].t!=='pillar')continue;const[x,y]=k.split(',').map(Number);if(map[y]?.[x]!==0)continue;gx.fillStyle='#d9d3c6';gx.strokeStyle='#6b665a';gx.lineWidth=2;gx.beginPath();gx.arc((x+.5)*S,(y+.5)*S,S*.3,0,7);gx.fill();gx.stroke()}
+for(const k in(deco.props||{})){if(deco.props[k].t!=='pillar')continue;const[x,y]=k.split(',').map(Number);if(map[y]?.[x]!==0)continue;gx.fillStyle='#d9d3c6';gx.strokeStyle='#6b665a';gx.lineWidth=2;gx.beginPath();gx.arc((x+.5)*S,(y+.5)*S,S*.15,0,7);gx.fill();gx.stroke()}
 for(const k in(deco.wins||{})){if(!faceOk(k))continue;const[x,y,s]=k.split(',').map(Number),mx=(x+.5+DX[s]*(thinF(k)?.64:.36))*S,my=(y+.5+DY[s]*(thinF(k)?.64:.36))*S,w=s%2?8:S*.55,h=s%2?S*.55:8;gx.fillStyle='#9fd6ff';gx.strokeStyle='#fff';gx.lineWidth=2;gx.fillRect(mx-w/2,my-h/2,w,h);gx.strokeRect(mx-w/2,my-h/2,w,h)}
 for(const k in deco.lights){const[x,y]=k.split(',').map(Number);if(map[y]?.[x]!==0)continue;gx.fillStyle=lt(k).c;gx.strokeStyle=k===selL?'#e0223f':'#8a6d00';gx.lineWidth=k===selL?4:2;gx.beginPath();gx.arc((x+.5)*S,(y+.5)*S,k===selL?12:9,0,7);gx.fill();gx.stroke()}
 gx.fillStyle='#b3261e';gx.font=Math.min(32,S*.8)+'px sans-serif';gx.textAlign='center';gx.textBaseline='middle';gx.fillText('↑→↓←'[start.d],(start.x+.5)*S,(start.y+.5)*S);

@@ -1089,9 +1089,11 @@ for(let t=0;t<100&&!(db&&ready);t++)await new Promise(r=>setTimeout(r,50));if(!(
 try{if(k==='visit'){const f=VISIT[v];if(!f)return;if(v==='s11'&&!(await ageGate('14')))return;await f()}
 else if(k==='cloud'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await MMcloud.openCloud(v)}
 else if(k==='mine'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await MMcloud.openMine()}
-else if(k==='edit'){const r=await get('m:'+v);if(r){applyRec(r);enter(true)}}
-else if(k==='create'){let pf=null;try{pf=JSON.parse(sessionStorage.getItem('mm_prefill')||'null');sessionStorage.removeItem('mm_prefill')}catch(e){}$('#hmc').click();await new Promise(r=>setTimeout(r,500));
+else if(k==='edit'){const r=await get('m:'+v);if(r){armEmb();applyRec(r);enter(true)}}
+else if(k==='create'){let pf=null;try{pf=JSON.parse(sessionStorage.getItem('mm_prefill')||'null');sessionStorage.removeItem('mm_prefill')}catch(e){}armEmb();$('#hmc').click();await new Promise(r=>setTimeout(r,500));
 if(pf){const set=(id,x)=>{const e=$(id);if(e&&x){e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))}};set('#mcname',pf.title);set('#mcdesc',pf.story);if(pf.style){const b=[...document.querySelectorAll('#mcsty button')].find(x=>x.textContent.trim()===pf.style);if(b)b.click()}}}}catch(e){loadHide()}}
+const EMB=window.self!==window.top;if(EMB){document.documentElement.classList.add('emb');const st=document.createElement('style');st.textContent='html.emb #home{display:none!important}';document.head.append(st);document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="./"]');if(a){e.preventDefault();try{parent.postMessage({mm:'close'},'*')}catch(x){}}})}
+function armEmb(){if(EMB){window.home=function(){try{parent.postMessage({mm:'close'},'*')}catch(x){}};for(const id of['#mcback','#bhome']){const e=document.querySelector(id);if(e&&/menu/i.test(e.textContent))e.textContent='Torna al sito'}}}
 if(document.readyState==='complete')setTimeout(route,0);else addEventListener('load',()=>setTimeout(route,0));
 (async()=>{db=await idb();emptyState();if(!init3D())return;ready=true;$('#help').textContent=help.muro;place();resize();hud();new ResizeObserver(resize).observe($('#stage'));home()})();
 </script><script src="angelico.js"></script><script src="cloud.js"></script></body></html>

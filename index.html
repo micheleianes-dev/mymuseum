@@ -74,6 +74,7 @@ label{font-weight:bold}
 .lst img{width:46px;height:46px;border-radius:10px;object-fit:cover;margin:0;max-width:none;background:#ece9e1}
 .lst .ph{width:46px;height:46px;border-radius:10px;background:var(--b);flex:none}
 .sl{font-size:clamp(30px,5vw,42px)}
+#appw{position:fixed;inset:0;z-index:50;background:var(--w)}#appw iframe{display:block;width:100%;height:100%;border:0}
 #catalogo{scroll-margin:32px}
 #all{color:var(--b)}
 [hidden]{display:none!important}
@@ -150,6 +151,7 @@ header{gap:6px}
 <p>DM Sans per titoli e interfaccia. Georgia in corsivo per dare risalto a una parola. Il blu segnala le azioni, l’albicocca richiama le sale al sole.</p>
 <a href="Museoon.svg" download><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"></path></svg> Logo SVG</a><a href="simbolo.svg" download><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"></path></svg> Simbolo SVG</a></div></dialog>
 
+<div id="appw" hidden><iframe id="appf" title="Museum creator" allow="fullscreen; autoplay"></iframe></div>
 <script>
 const SB='https://lbengyhgfgtykjycwbck.supabase.co',KEY='sb_publishable_wGjyNCoSlq0UVkK3qEPrMg_RXiXQHpM',PFX=SB+'/storage/v1/object/public/museum-images/';
 const STILI=['Museo classico','Moderno','Punk','Industriale','Romantico','Mediterraneo','Futuristico','Kids','Vaporwave','Noir','Bosco incantato','Abissi',"Arcade anni '80",'Zen','Steampunk','Pop art'];
@@ -175,7 +177,13 @@ function info(){openD('#dInfo')}
 function brand(){openD('#dBrand')}
 function create(){['#dInfo','#dMine','#dShow'].forEach(s=>$(s).close());openD('#dMake');setTimeout(()=>$('#mt').focus(),50)}
 $('#ma').append(...STILI.map(s=>el('option',{textContent:s,value:s})));
-$('#fMake').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem('mm_prefill',JSON.stringify({title:$('#mt').value.trim(),style:$('#ma').value,story:$('#ms').value.trim()}))}catch(x){}location.href='app.html#create'};
+$('#fMake').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem('mm_prefill',JSON.stringify({title:$('#mt').value.trim(),style:$('#ma').value,story:$('#ms').value.trim()}))}catch(x){}openApp('create')};
+/* il Museum creator si apre dentro il sito */
+let appOpen=false;
+function openApp(h){['#dInfo','#dMake','#dMine','#dShow'].forEach(x=>$(x).close());$('#appf').contentWindow.location.replace('app.html?embed=1#'+h);$('#appw').hidden=false;document.documentElement.style.overflow='hidden';if(!appOpen){appOpen=true;try{history.pushState({mm:1},'')}catch(e){}}}
+function closeApp(back){if(!appOpen)return;appOpen=false;$('#appw').hidden=true;try{$('#appf').contentWindow.location.replace('about:blank')}catch(e){}document.documentElement.style.overflow='';loadCloud();if(back){try{if(history.state&&history.state.mm)history.back()}catch(e){}}}
+addEventListener('message',e=>{if(e.source===$('#appf').contentWindow&&e.data&&e.data.mm==='close')closeApp(true)});
+addEventListener('popstate',()=>{if(appOpen)closeApp(false)});
 /* musei salvati su questo dispositivo (stesso archivio dell'app) */
 async function drafts(){['#dInfo','#dMake','#dShow'].forEach(s=>$(s).close());const L=$('#mineL');L.innerHTML='';openD('#dMine');
 try{if(!indexedDB.databases||!(await indexedDB.databases()).some(d=>d.name==='mymuseum'))throw 0;
@@ -183,13 +191,13 @@ const db=await new Promise((ok,ko)=>{const r=indexedDB.open('mymuseum');r.onsucc
 if(!db.objectStoreNames.contains('kv')){db.close();throw 0}
 const st=db.transaction('kv').objectStore('kv'),keys=await new Promise(ok=>{const q=st.getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>ok([])}),names=keys.filter(k=>String(k).startsWith('m:')).map(k=>k.slice(2));
 for(const n of names){const meta=await new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get('meta:'+n);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok()});
-const b=el('button',{type:'button'});const th=meta&&meta.thumb instanceof Blob?el('img',{alt:'',src:URL.createObjectURL(meta.thumb)}):el('span',{className:'ph'});b.append(th,n+' ✎');b.onclick=()=>{location.href='app.html#edit='+encodeURIComponent(n)};L.append(b)}
+const b=el('button',{type:'button'});const th=meta&&meta.thumb instanceof Blob?el('img',{alt:'',src:URL.createObjectURL(meta.thumb)}):el('span',{className:'ph'});b.append(th,n+' ✎');b.onclick=()=>openApp('edit='+encodeURIComponent(n));L.append(b)}
 db.close();$('#mineP').textContent=names.length?'Musei salvati su questo dispositivo.':'Non hai ancora musei su questo dispositivo: creane uno.'}catch(e){$('#mineP').textContent='Non hai ancora musei su questo dispositivo: creane uno.'}}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 /* musei pubblicati dagli utenti */
-(async()=>{try{const r=await fetch(SB+'/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb&visibility=eq.public&order=updated_at.desc&limit=24',{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
-for(const m of rows)ALL.push({k:'cloud='+m.id,t:m.title,c:m.category||'Personale',age:m.age||'tutti',a:m.author||'',img:typeof m.thumb==='string'&&m.thumb.startsWith(PFX)?m.thumb:'',d:m.subtitle||''});cards()}catch(e){}})();
-cards();
+async function loadCloud(){ALL=M.slice();try{const r=await fetch(SB+'/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb&visibility=eq.public&order=updated_at.desc&limit=24',{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
+for(const m of rows)ALL.push({k:'cloud='+m.id,t:m.title,c:m.category||'Personale',age:m.age||'tutti',a:m.author||'',img:typeof m.thumb==='string'&&m.thumb.startsWith(PFX)?m.thumb:'',d:m.subtitle||''});}catch(e){}cards()}
+cards();loadCloud();
 </script>
 </body>
 </html>

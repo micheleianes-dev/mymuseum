@@ -1045,7 +1045,7 @@ $('#hq').oninput=()=>{visQ=$('#hq').value;$('#hbs').classList.toggle('on',!!visQ
 let hcR=0;$('#hcar').onscroll=()=>{cancelAnimationFrame(hcR);hcR=requestAnimationFrame(visCnt)};
 $('#hpr').onclick=()=>{const c=$('#hcar');c.scrollBy({left:-(c.children[0].offsetWidth+14),behavior:'smooth'})};$('#hnx').onclick=()=>{const c=$('#hcar');c.scrollBy({left:c.children[0].offsetWidth+14,behavior:'smooth'})};
 
-let sndOff=false,mTitle='',lastPlan='';const SHARE_URL='https://micheleianes-dev.github.io/mymuseum/';
+let sndOff=false,mTitle='',lastPlan='';const SHARE_URL='https://museoon.com/';
 function topTitle(){return curName||mTitle||'Il mio museo'}
 function updTop(){const t=topTitle(),e=$('#vtit');if(!e)return;e.textContent=t;e.title=t;const pi=Object.values(art).flat().find(i=>i.k==='poster'),sb=(pi&&pi.text||'').trim();$('#vst').textContent=sb;$('#vedit').hidden=!!ro}
 function shareTxt(){return 'Visita il museo «'+topTitle()+'» su Museoon: un museo in 3D da esplorare dal telefono.'}

@@ -1082,9 +1082,11 @@ $('#svok').onclick=async()=>{const name=$('#svn').value.trim().replace(/^m:/,'')
 if(!db){e.textContent='Il salvataggio non è disponibile in questo browser.';return}
 if(name!==curName&&!ovw&&(await lib()).includes(name)){ovw=true;e.textContent='Esiste già un museo con questo nome. Tocca Salva per sostituirlo.';return}
 curName=name;curCat=$('#svc').value;curAge=$('#sva').value;if(!curAuthor)curAuthor=authorNow();updTop();saveMap();save('art',art);delKey('meta:'+name);save('m:'+name,{name,cat:curCat,age:curAge,author:curAuthor,map,start,col,def,deco,sty,art});$('#sv').close();const b=$('#bsave');b.textContent='Salvato ✓';setTimeout(()=>b.textContent='Salva',1800)};
+const EMB=window.self!==window.top;if(EMB){document.documentElement.classList.add('emb');const st=document.createElement('style');st.textContent='html.emb #home{display:none!important}';document.head.append(st);document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="./"]');if(a){e.preventDefault();try{parent.postMessage({mm:'close'},'*')}catch(x){}}})}
+function armEmb(){if(EMB){window.home=function(){try{parent.postMessage({mm:'close'},'*')}catch(x){}};for(const id of['#mcback','#bhome']){const e=document.querySelector(id);if(e&&/menu/i.test(e.textContent))e.textContent='Torna al sito'}}}
 const VISIT={renoir:()=>openRenoir(false),tiziano:()=>openTiziano(false),tizvec:()=>openTV(false),modigliani:()=>openMD(false),s11:()=>openS11(false),angelico:()=>window.openAngelico&&window.openAngelico(false)};
 async function route(){const h=decodeURIComponent((location.hash||'').slice(1));if(!h||/^(access_token|refresh_token|error|type)=/.test(h)||h.includes('access_token='))return;
-const i=h.indexOf('='),k=i<0?h:h.slice(0,i),v=i<0?'':h.slice(i+1);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+const i=h.indexOf('='),k=i<0?h:h.slice(0,i),v=i<0?'':h.slice(i+1);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}armEmb();if(EMB&&k==='mine')document.addEventListener('close',()=>{setTimeout(()=>{if(!document.querySelector('dialog[open]'))try{parent.postMessage({mm:'close'},'*')}catch(x){}},80)},true);
 for(let t=0;t<100&&!(db&&ready);t++)await new Promise(r=>setTimeout(r,50));if(!(db&&ready))return;
 try{if(k==='visit'){const f=VISIT[v];if(!f)return;if(v==='s11'&&!(await ageGate('14')))return;await f()}
 else if(k==='cloud'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await MMcloud.openCloud(v)}
@@ -1092,8 +1094,6 @@ else if(k==='mine'){await(window.MMcloud&&MMcloud.ready);if(window.MMcloud)await
 else if(k==='edit'){const r=await get('m:'+v);if(r){armEmb();applyRec(r);enter(true)}}
 else if(k==='create'){let pf=null;try{pf=JSON.parse(sessionStorage.getItem('mm_prefill')||'null');sessionStorage.removeItem('mm_prefill')}catch(e){}armEmb();$('#hmc').click();await new Promise(r=>setTimeout(r,500));
 if(pf){const set=(id,x)=>{const e=$(id);if(e&&x){e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))}};set('#mcname',pf.title);set('#mcdesc',pf.story);if(pf.style){const b=[...document.querySelectorAll('#mcsty button')].find(x=>x.textContent.trim()===pf.style);if(b)b.click()}}}}catch(e){loadHide()}}
-const EMB=window.self!==window.top;if(EMB){document.documentElement.classList.add('emb');const st=document.createElement('style');st.textContent='html.emb #home{display:none!important}';document.head.append(st);document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href="./"]');if(a){e.preventDefault();try{parent.postMessage({mm:'close'},'*')}catch(x){}}})}
-function armEmb(){if(EMB){window.home=function(){try{parent.postMessage({mm:'close'},'*')}catch(x){}};for(const id of['#mcback','#bhome']){const e=document.querySelector(id);if(e&&/menu/i.test(e.textContent))e.textContent='Torna al sito'}}}
 if(document.readyState==='complete')setTimeout(route,0);else addEventListener('load',()=>setTimeout(route,0));
 (async()=>{db=await idb();emptyState();if(!init3D())return;ready=true;$('#help').textContent=help.muro;place();resize();hud();new ResizeObserver(resize).observe($('#stage'));home()})();
 </script><script src="angelico.js"></script><script src="cloud.js"></script></body></html>

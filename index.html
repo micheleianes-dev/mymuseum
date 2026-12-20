@@ -130,17 +130,12 @@ header{gap:6px}
 
 <dialog id="dInfo" aria-labelledby="tInfo"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><div class="pad"><h2 id="tInfo">Come funziona</h2>
 <p>Apri uno dei musei per visitarlo in 3D: ti muovi tra le sale con le frecce, con la tastiera o con i comandi sullo schermo, e ti fermi davanti a ogni opera per leggerne la storia.</p>
-<p>Per iniziare un museo, scegli un ambiente e scrivi la tua storia. Con un account i tuoi musei restano salvati online e li ritrovi su ogni dispositivo.</p>
+<p>Per creare il tuo, apri il Museum creator: scegli un ambiente, aggiungi le tue opere e scrivi la tua storia. Con un account i tuoi musei restano salvati online e li ritrovi su ogni dispositivo.</p>
 <button class="pill" onclick="this.closest('dialog').close();create()">Crea il tuo museo</button></div></dialog>
 
-<dialog id="dMake" aria-labelledby="tMake"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><form class="pad" id="fMake"><h2 id="tMake">Crea il tuo museo</h2><p>Parti da un titolo, un ambiente e una storia: poi aggiungi le tue opere nel Museum creator.</p>
-<label for="mt">Titolo</label><input id="mt" maxlength="40" placeholder="Il giradischi di papà" autocomplete="off">
-<label for="ma">Ambiente</label><select id="ma"></select>
-<label for="ms">La tua storia</label><textarea id="ms" rows="3" maxlength="600" placeholder="Che cosa vuoi raccontare?"></textarea>
-<button class="pill" type="submit">Inizia a creare</button></form></dialog>
 
 <dialog id="dMine" aria-labelledby="tMine"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><div class="pad"><h2 id="tMine">I miei musei</h2><p id="mineP">Musei salvati su questo dispositivo.</p><div class="lst" id="mineL"></div>
-<button class="pill" onclick="this.closest('dialog').close();create()">＋ Nuovo museo</button><a href="app.html#mine">Accedi al tuo account ↗</a></div></dialog>
+<button class="pill" onclick="this.closest('dialog').close();create()">＋ Nuovo museo</button><a href="app.html#mine" onclick="event.preventDefault();openApp('mine')">Accedi al tuo account ↗</a></div></dialog>
 
 <dialog id="dShow" aria-labelledby="tShow"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><img class="scene" id="sImg" alt=""><div class="pad" style="padding-top:34px"><small id="sMeta"></small><h2 id="tShow"></h2><p id="sTxt"></p><a class="pill" id="sGo" href="app.html">Visita il museo ↗</a><button class="pill outline" style="margin-left:8px" onclick="visit(cur+1)">Prossimo museo →</button></div></dialog>
 
@@ -151,10 +146,9 @@ header{gap:6px}
 <p>DM Sans per titoli e interfaccia. Georgia in corsivo per dare risalto a una parola. Il blu segnala le azioni, l’albicocca richiama le sale al sole.</p>
 <a href="Museoon.svg" download><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"></path></svg> Logo SVG</a><a href="simbolo.svg" download><svg viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"></path></svg> Simbolo SVG</a></div></dialog>
 
-<div id="appw" hidden><iframe id="appf" title="Museum creator" allow="fullscreen; autoplay"></iframe></div>
+<div id="appw" hidden></div>
 <script>
 const SB='https://lbengyhgfgtykjycwbck.supabase.co',KEY='sb_publishable_wGjyNCoSlq0UVkK3qEPrMg_RXiXQHpM',PFX=SB+'/storage/v1/object/public/museum-images/';
-const STILI=['Museo classico','Moderno','Punk','Industriale','Romantico','Mediterraneo','Futuristico','Kids','Vaporwave','Noir','Bosco incantato','Abissi',"Arcade anni '80",'Zen','Steampunk','Pop art'];
 const M=[
 {k:'visit=angelico',t:'Beato Angelico',c:'Arte',age:'tutti',img:'img/angelico.jpg',d:'Guido di Pietro, detto Beato Angelico (Vicchio, 1395 circa – Roma, 1455): il frate domenicano che unì la prospettiva del primo Rinascimento alla luce e ai colori della miniatura. Le sale vanno da Fiesole a San Marco, da Roma a Orvieto.'},
 {k:'visit=modigliani',t:'Amedeo Modigliani',c:'Arte',age:'tutti',img:'img/modigliani.jpg',d:'Livorno, 1884 – Parigi, 1920: ritratti dal collo allungato, nudi e volti degli amici di Montparnasse. Un percorso lungo la sua vita breve e intensa.'},
@@ -172,20 +166,19 @@ function expand(){expanded=!expanded;cards();if(!expanded)$('#catalogo').scrollI
 function slide(d){pos=(pos+d+FEAT)%FEAT;const p=$('#photo');p.style.opacity=0;setTimeout(()=>{p.src=M[pos].img;p.style.opacity=1;$('#caption').textContent=M[pos].t+' ↗'},180)}
 function openD(id){const d=$(id);if(!d.open)d.showModal()}
 function visit(i){cur=(i+ALL.length)%ALL.length;const m=ALL[cur];$('#sImg').src=m.img||'';$('#sImg').hidden=!m.img;
-$('#sMeta').textContent=cap(m.c)+' · '+(m.age&&m.age!=='tutti'?'Consigliato dai '+m.age+' anni':m.a?'di '+m.a:'Museo in 3D');$('#tShow').textContent=m.t;$('#sTxt').textContent=m.d||'';$('#sGo').href='app.html#'+m.k;openD('#dShow')}
+$('#sMeta').textContent=cap(m.c)+' · '+(m.age&&m.age!=='tutti'?'Consigliato dai '+m.age+' anni':m.a?'di '+m.a:'Museo in 3D');$('#tShow').textContent=m.t;$('#sTxt').textContent=m.d||'';$('#sGo').href='app.html#'+m.k;$('#sGo').onclick=e=>{e.preventDefault();openApp(m.k)};openD('#dShow')}
 function info(){openD('#dInfo')}
 function brand(){openD('#dBrand')}
-function create(){['#dInfo','#dMine','#dShow'].forEach(s=>$(s).close());openD('#dMake');setTimeout(()=>$('#mt').focus(),50)}
-$('#ma').append(...STILI.map(s=>el('option',{textContent:s,value:s})));
-$('#fMake').onsubmit=e=>{e.preventDefault();try{sessionStorage.setItem('mm_prefill',JSON.stringify({title:$('#mt').value.trim(),style:$('#ma').value,story:$('#ms').value.trim()}))}catch(x){}openApp('create')};
+function create(){openApp('create')}
+
 /* il Museum creator si apre dentro il sito */
 let appOpen=false;
-function openApp(h){['#dInfo','#dMake','#dMine','#dShow'].forEach(x=>$(x).close());$('#appf').contentWindow.location.replace('app.html?embed=1#'+h);$('#appw').hidden=false;document.documentElement.style.overflow='hidden';if(!appOpen){appOpen=true;try{history.pushState({mm:1},'')}catch(e){}}}
-function closeApp(back){if(!appOpen)return;appOpen=false;$('#appw').hidden=true;try{$('#appf').contentWindow.location.replace('about:blank')}catch(e){}document.documentElement.style.overflow='';loadCloud();if(back){try{if(history.state&&history.state.mm)history.back()}catch(e){}}}
-addEventListener('message',e=>{if(e.source===$('#appf').contentWindow&&e.data&&e.data.mm==='close')closeApp(true)});
+function openApp(h){['#dInfo','#dMine','#dShow'].forEach(x=>$(x).close());const w=$('#appw'),f=document.createElement('iframe');w.innerHTML='';f.id='appf';f.title='Museoon';f.allow='fullscreen; autoplay';f.src='app.html?embed=1#'+h;w.append(f);w.hidden=false;document.documentElement.style.overflow='hidden';if(!appOpen){appOpen=true;try{history.pushState({mm:1},'')}catch(e){}}}
+function closeApp(back){if(!appOpen)return;appOpen=false;$('#appw').hidden=true;$('#appw').innerHTML='';document.documentElement.style.overflow='';loadCloud();if(back){try{if(history.state&&history.state.mm)history.back()}catch(e){}}}
+addEventListener('message',e=>{const f=$('#appf');if(f&&e.source===f.contentWindow&&e.data&&e.data.mm==='close')closeApp(true)});
 addEventListener('popstate',()=>{if(appOpen)closeApp(false)});
 /* musei salvati su questo dispositivo (stesso archivio dell'app) */
-async function drafts(){['#dInfo','#dMake','#dShow'].forEach(s=>$(s).close());const L=$('#mineL');L.innerHTML='';openD('#dMine');
+async function drafts(){['#dInfo','#dShow'].forEach(s=>$(s).close());const L=$('#mineL');L.innerHTML='';openD('#dMine');
 try{if(!indexedDB.databases||!(await indexedDB.databases()).some(d=>d.name==='mymuseum'))throw 0;
 const db=await new Promise((ok,ko)=>{const r=indexedDB.open('mymuseum');r.onsuccess=()=>ok(r.result);r.onerror=ko});
 if(!db.objectStoreNames.contains('kv')){db.close();throw 0}

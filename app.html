@@ -1065,17 +1065,17 @@ $('#hq').oninput=()=>{visQ=$('#hq').value;$('#hbs').classList.toggle('on',!!visQ
 let hcR=0;$('#hcar').onscroll=()=>{cancelAnimationFrame(hcR);hcR=requestAnimationFrame(visCnt)};
 $('#hpr').onclick=()=>{const c=$('#hcar');c.scrollBy({left:-(c.children[0].offsetWidth+14),behavior:'smooth'})};$('#hnx').onclick=()=>{const c=$('#hcar');c.scrollBy({left:c.children[0].offsetWidth+14,behavior:'smooth'})};
 
-let sndOff=false,mTitle='',lastPlan='';const SHARE_URL='https://museoon.com/';
+let sndOff=false,mTitle='',lastPlan='';const SHARE_BASE='https://museoon.com/';function shareUrl(){try{const s=window.MMcloud&&MMcloud.state();if(s&&s.curCloudId)return SHARE_BASE+'#cloud='+encodeURIComponent(s.curCloudId);if(s&&s.curSlug)return SHARE_BASE+'#visit='+s.curSlug}catch(e){}return SHARE_BASE}
 function topTitle(){return curName||mTitle||'Il mio museo'}
 function vsbCol(){const s=$('#vsb');if(!s)return;const h=/^#[0-9a-f]{6}$/i.test(def&&def.wall)?def.wall:null;if(!h){['--vsb-bg','--vsb-fg','--vsb-bd'].forEach(k=>s.style.removeProperty(k));return}const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,L=(.299*r+.587*g+.114*b)/255,fl=/^#[0-9a-f]{6}$/i.test(def.floor)?def.floor:h;s.style.setProperty('--vsb-bg',h);s.style.setProperty('--vsb-fg',L>.58?'#161619':'#f6f4ee');s.style.setProperty('--vsb-bd',fl)}
 function updTop(){const t=topTitle(),e=$('#vtit');if(!e)return;vsbCol();e.textContent=t;e.title=t;const pi=Object.values(art).flat().find(i=>i.k==='poster'),sb=(pi&&pi.text||'').trim();$('#vst').textContent=sb;$('#vedit').hidden=!!ro}
 function shareTxt(){return 'Visita il museo «'+topTitle()+'» su Museoon: un museo in 3D da esplorare dal telefono.'}
-function shareOpen(on){const m=$('#vshm');if(on){const u=encodeURIComponent(SHARE_URL),t=encodeURIComponent(shareTxt()),L={wa:'https://wa.me/?text='+t+'%20'+u,fb:'https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,tg:'https://t.me/share/url?url='+u+'&text='+t};for(const k in L)m.querySelector('[data-s='+k+']').href=L[k];$('#vsn').hidden=!navigator.share}m.hidden=!on;$('#vshare').setAttribute('aria-expanded',on?'true':'false')}
+function shareOpen(on){const m=$('#vshm');if(on){const u=encodeURIComponent(shareUrl()),t=encodeURIComponent(shareTxt()),L={wa:'https://wa.me/?text='+t+'%20'+u,fb:'https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,tg:'https://t.me/share/url?url='+u+'&text='+t};for(const k in L)m.querySelector('[data-s='+k+']').href=L[k];$('#vsn').hidden=!navigator.share}m.hidden=!on;$('#vshare').setAttribute('aria-expanded',on?'true':'false')}
 $('#vshare').onclick=e=>{e.stopPropagation();shareOpen($('#vshm').hidden)};
 document.addEventListener('click',e=>{if(!$('#vshm').hidden&&!e.target.closest('#vshm'))shareOpen(false)});
 $('#vshm').onclick=e=>{if(e.target.closest('a'))setTimeout(()=>shareOpen(false),60)};
-$('#vcp').onclick=async()=>{const s=shareTxt()+' '+SHARE_URL;try{await navigator.clipboard.writeText(s)}catch(_){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}toast('Link copiato.');shareOpen(false)};
-$('#vsn').onclick=()=>{try{navigator.share({title:'Museoon',text:shareTxt(),url:SHARE_URL}).catch(()=>{})}catch(_){}shareOpen(false)};
+$('#vcp').onclick=async()=>{const s=shareTxt()+' '+shareUrl();try{await navigator.clipboard.writeText(s)}catch(_){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}toast('Link copiato.');shareOpen(false)};
+$('#vsn').onclick=()=>{try{navigator.share({title:'Museoon',text:shareTxt(),url:shareUrl()}).catch(()=>{})}catch(_){}shareOpen(false)};
 $('#vedit').onclick=()=>{if(!ro&&!anim)tab(true)};
 $('#vback').onclick=()=>{if(insp){backInsp();return}if(anim)return;if(ro){held.clear();$('#ex').showModal()}else home()};
 function muteApply(){document.querySelectorAll('audio,video').forEach(e=>{if(sndOff){if(!e.muted){e._wm=1;e.muted=true}}else if(e._wm){e._wm=0;e.muted=false}});if(yf&&yf.src)yf.src=yf.src.replace(/&mute=1/,'')+(sndOff?'&mute=1':'');const b=$('#vmute');b.classList.toggle('off',sndOff);b.setAttribute('aria-pressed',sndOff?'true':'false');b.title=sndOff?"Riattiva l'audio":"Spegni l'audio"}

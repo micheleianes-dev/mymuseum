@@ -3,7 +3,7 @@
 'use strict';
 const SB_URL='https://lbengyhgfgtykjycwbck.supabase.co',SB_KEY='sb_publishable_wGjyNCoSlq0UVkK3qEPrMg_RXiXQHpM',BUCKET='museum-images';
 const PFX=window.__fakeSb?'data:':SB_URL+'/storage/v1/object/public/'+BUCKET+'/',okUrl=u=>typeof u==='string'&&u.startsWith(PFX),TA=['Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array'];
-let sb=null,user=null,cidMap={},gbMap={},rateMap={},slugMap={},curCloudId=null,curSlug=null,pendSlug=null,pendPw='',muted=false,mode='in',busy=false;
+let sb=null,user=null,cidMap={},gbMap={},rateMap={},slugMap={},lastErr='',curCloudId=null,curSlug=null,pendSlug=null,pendPw='',muted=false,mode='in',busy=false;
 const q=s=>document.querySelector(s),mk=(t,p,x)=>{const e=document.createElement(t);if(p)Object.assign(e,p);if(x)e.append(...[].concat(x));return e};
 const siteRoot=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
 const ERR={'Invalid login credentials':'Email o password non corretti.','User already registered':'Esiste già un account con questa email.','Email not confirmed':'Conferma prima la tua email: controlla la posta.','Password should be at least 6 characters':'La password deve avere almeno 6 caratteri.','Unable to validate email address: invalid format':'L’indirizzo email non è valido.'};
@@ -42,7 +42,7 @@ if(r.error&&id&&/non puoi modificare|password errata/i.test(r.error.message||'')
 if(r.error)throw r.error;id=r.data;
 cidMap[name]=id;if(meta.gb)gbMap[meta.gb]=id;save('cid:'+name,id);save('cts:'+name,new Date().toISOString());save('sec:'+name,np||sec);if(np){save('prot:'+name,'1');pendPw=''}
 if(!silent)toast('Museo salvato sul server ✓ Ora è visibile a tutti.');const my=q('#cmy');if(my&&my.open)myList();return true}
-catch(e){toast('Salvataggio sul server non riuscito: '+errTxt(e)+' Il museo è salvo sul dispositivo.');return false}finally{busy=false}}
+catch(e){lastErr=errTxt(e);toast('Salvataggio sul server non riuscito: '+lastErr+' Il museo è salvo sul dispositivo.');return false}finally{busy=false}}
 async function pullOwn(){if(!user||!sb)return;try{const r=await sb.from('museums').select('id,title,visibility,updated_at').eq('owner',user.id);if(r.error)throw r.error;let fresh=0;
 for(const m of r.data||[]){cidMap[m.title]=m.id;const ts=await get('cts:'+m.title),loc=await get('m:'+m.title);if(loc&&ts&&ts>=m.updated_at){const b=bookOf(loc);if(b)gbMap[b]=m.id;continue}fresh++}
 if(fresh)toast('Scarico i tuoi musei dal tuo account…');
@@ -127,9 +127,18 @@ const _ok=q('#gbok').onclick;q('#gbok').onclick=async function(){const T=gbT();i
 const r=await sb.from('guestbook').insert({[T.col]:T.val,name:n||'Anonimo',message:m,stars:gbV||null});if(r.error){if(T.col==='slug')return _ok.apply(this,arguments);e.textContent='Non riesco a firmare: '+errTxt(r.error);return}if(n)_save('gbname',n);q('#gbm').value='';gbV=0;gbStars();e.textContent='';await gbRender()};
 const _cl=q('#gbc').onclick;q('#gbc').onclick=async function(){const T=gbT();if(!(T&&sb))return _cl.apply(this,arguments);const b=q('#gbc');if(!window.__gbA){window.__gbA=1;b.textContent='Sicuro?';setTimeout(()=>{window.__gbA=0;b.textContent='Svuota il libro'},3000);return}window.__gbA=0;b.textContent='Svuota il libro';await sb.from('guestbook').delete().eq(T.col,T.val);gbRender()};
 q('#hac').onclick=openAcct;
-/* password facoltativa nel dialogo "Salva il museo" */
-const sva=q('#sva');if(sva&&!q('#svp')){const l=mk('label',{id:'svp'});l.innerHTML='<span><b>Password di modifica (facoltativa)</b><small id="svph"></small></span><input type="password" id="svpw" autocomplete="new-password" maxlength="40" placeholder="Lascia vuoto per non proteggerlo">';sva.after(l);q('#svpw').oninput=()=>{pendPw=q('#svpw').value.trim()};
-const bs=q('#bsave');if(bs)bs.addEventListener('click',async()=>{pendPw='';const w=q('#svpw');w.value='';const nm=(q('#svn')&&q('#svn').value||'').trim();const pr=nm?await get('prot:'+nm):'';q('#svph').textContent='Il museo viene salvato sul server ed è visibile a tutti. '+(pr?'Ha già una password: scrivine una nuova solo se vuoi cambiarla.':'La password serve per modificarlo o eliminarlo da un altro dispositivo.')})}
+/* password facoltativa + pubblicazione nel dialogo "Salva il museo" */
+if(!q('#mmcss'))document.head.append(mk('style',{id:'mmcss',textContent:'#svp{display:block;margin:10px 0;text-align:left}#svp small{display:block;opacity:.75;font-size:.82em;margin:2px 0 6px}#svp input,#mpw,#pbu{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;background:transparent;color:inherit;border:1px solid var(--gold);border-radius:6px;padding:9px;margin:6px 0}#pbp{overflow-wrap:anywhere}'}));
+const sva=q('#sva');if(sva&&!q('#svp')){const l=mk('label',{id:'svp'});l.innerHTML='<span><b>Password di modifica (facoltativa)</b><small id="svph"></small></span><input type="password" id="svpw" autocomplete="new-password" maxlength="40" placeholder="Lascia vuoto per non proteggerlo">';sva.after(l);q('#svpw').oninput=()=>{pendPw=q('#svpw').value.trim()}}
+window.onSvOpen=async()=>{pendPw='';const w=q('#svpw');if(!w)return;w.value='';const nm=(q('#svn')&&q('#svn').value||'').trim();const pr=nm?await get('prot:'+nm):'';q('#svph').textContent='Il museo viene salvato sul server ed è visibile a tutti. '+(pr?'Ha già una password: scrivine una nuova solo se vuoi cambiarla.':'La password serve per modificarlo o eliminarlo da un altro dispositivo.')};
+function showPub(ok,err,url){let d=q('#pbr');if(!d){d=mk('dialog',{id:'pbr'});d.innerHTML='<strong id="pbt"></strong><p id="pbp"></p><input id="pbu" readonly aria-label="Indirizzo del museo"><div class="row"><button id="pbc">Copia indirizzo</button><button id="pbs">Condividi</button><button id="pbx">Chiudi</button></div>';document.body.append(d);q('#pbx').onclick=()=>d.close();
+q('#pbc').onclick=async()=>{const u=q('#pbu').value;try{await navigator.clipboard.writeText(u);toast('Indirizzo copiato ✓')}catch(e){q('#pbu').select();try{document.execCommand('copy');toast('Indirizzo copiato ✓')}catch(_){}}};q('#pbs').onclick=()=>{try{navigator.share({title:'Museoon',url:q('#pbu').value}).catch(()=>{})}catch(e){}}}
+q('#pbt').textContent=ok?'Museo pubblicato ✓':'Non sono riuscito a pubblicare';q('#pbp').textContent=ok?'Ora è visibile a tutti a questo indirizzo e compare nella homepage del sito.':(err||'Errore sconosciuto.')+' Il museo è comunque salvo su questo dispositivo.';q('#pbu').hidden=!ok;q('#pbc').hidden=!ok;q('#pbs').hidden=!(ok&&navigator.share);q('#pbu').value=url||'';d.showModal()}
+window.onSaved=async(name,mode)=>{if(!sb)await loadSb();if(!sb){showPub(false,'Serve la connessione a internet.');return false}
+let rec=null;for(let i=0;i<25&&!rec;i++){rec=await get('m:'+name);if(!rec)await new Promise(r=>setTimeout(r,150))}if(!rec){showPub(false,'Museo non trovato sul dispositivo.');return false}
+clearTimeout(sched[name]);const ok=await push(name,rec,true);if(!ok){showPub(false,lastErr);return false}
+const id=cidMap[name];let slug='';try{const x=await sb.from('museums').select('slug').eq('id',id).single();slug=(x.data&&x.data.slug)||''}catch(e){}if(slug)slugMap[id]=slug;
+const url='https://museoon.com/'+(slug?'#/'+slug:'#cloud='+id);if(mode==='exit'){toast('Museo pubblicato ✓');return true}showPub(true,'',url);return true}
 const sv=q('#sv p');if(sv)sv.textContent='Il museo viene salvato su questo dispositivo e sul server, con tutte le opere: chiunque potrà visitarlo.'}
 async function start(){let t=0;while(!db){if(++t>100)return;await new Promise(r=>setTimeout(r,100))}
 hook();await loadSb();if(!sb)return;

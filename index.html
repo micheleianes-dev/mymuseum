@@ -137,7 +137,7 @@ header{gap:6px}
 
 
 <dialog id="dMine" aria-labelledby="tMine"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><div class="pad"><h2 id="tMine">I miei musei</h2><p id="mineP">Musei salvati su questo dispositivo.</p><div class="lst" id="mineL"></div>
-<button class="pill" onclick="this.closest('dialog').close();create()">＋ Nuovo museo</button><a href="app.html#mine" onclick="event.preventDefault();openApp('mine')">Accedi al tuo account ↗</a></div></dialog>
+<button class="pill" onclick="this.closest('dialog').close();create()">＋ Nuovo museo</button><a href="app.html#mine" onclick="event.preventDefault();openApp('mine')">Musei online e password ↗</a></div></dialog>
 
 <dialog id="dShow" aria-labelledby="tShow"><button class="close" aria-label="Chiudi" onclick="this.closest('dialog').close()">×</button><img class="scene" id="sImg" alt=""><div class="pad" style="padding-top:34px"><small id="sMeta"></small><h2 id="tShow"></h2><p id="sTxt"></p><a class="pill" id="sGo" href="app.html">Visita il museo ↗</a><button class="pill outline" style="margin-left:8px" onclick="visit(cur+1)">Prossimo museo →</button></div></dialog>
 
@@ -196,7 +196,7 @@ const b=el('button',{type:'button'});const th=meta&&meta.thumb instanceof Blob?e
 db.close();$('#mineP').textContent=names.length?'Musei salvati su questo dispositivo.':'Non hai ancora musei su questo dispositivo: creane uno.'}catch(e){$('#mineP').textContent='Non hai ancora musei su questo dispositivo: creane uno.'}}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 /* musei pubblicati dagli utenti */
-async function loadCloud(){ALL=M.slice();try{const r=await fetch(SB+'/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb&visibility=eq.public&order=updated_at.desc&limit=24',{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
+async function loadCloud(){ALL=M.slice();try{const r=await fetch(SB+'/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb&order=updated_at.desc&limit=24',{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
 for(const m of rows)ALL.push({k:'cloud='+m.id,t:m.title,c:m.category||'Personale',age:m.age||'tutti',a:m.author||'',img:typeof m.thumb==='string'&&m.thumb.startsWith(PFX)?m.thumb:'',d:m.subtitle||''});}catch(e){}cards()}
 cards();loadCloud();loadStats();loadStats();
 if(/^#(visit|cloud)=[\w-]+$/.test(location.hash))setTimeout(()=>openApp(location.hash.slice(1)),50);

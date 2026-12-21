@@ -146,7 +146,7 @@ window.onSaved=async(name,mode)=>{if(!sb)await loadSb();if(!sb){showPub(false,'S
 let rec=null;for(let i=0;i<25&&!rec;i++){rec=await get('m:'+name);if(!rec)await new Promise(r=>setTimeout(r,150))}if(!rec){showPub(false,'Museo non trovato sul dispositivo.');return false}
 clearTimeout(sched[name]);const ok=await push(name,rec,true);if(!ok){showPub(false,lastErr);return false}
 const id=cidMap[name],slug=slugMap[id]||'';
-const url='https://museoon.com/'+(slug?'#/'+slug:'#cloud='+id);if(mode==='exit'){toast('Museo pubblicato ✓');return true}showPub(true,'',url);return true}
+const url='https://museoon.com/'+(slug?'m/'+slug+'/':'#cloud='+id);if(mode==='exit'){toast('Museo pubblicato ✓');return true}showPub(true,'',url);return true}
 const sv=q('#sv p');if(sv)sv.textContent='Il museo viene salvato su questo dispositivo e sul server, con tutte le opere: chiunque potrà visitarlo.'}
 async function start(){let t=0;while(!db){if(++t>100)return;await new Promise(r=>setTimeout(r,100))}
 hook();await loadSb();if(!sb)return;

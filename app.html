@@ -52,14 +52,14 @@ body.vw>header{display:none}#mlo{position:fixed;right:max(10px,env(safe-area-ins
 #vlogo{margin-right:auto}#vsb{padding:6px 14px 7px;text-align:center;background:var(--vsb-bg,var(--bg));color:var(--vsb-fg,inherit);border-bottom:1px solid var(--vsb-bd,var(--gold));position:relative;z-index:7}#vtit{font:600 18px/1.2 'DM Sans',system-ui,sans-serif;overflow-wrap:anywhere}#vst{font:italic 14px/1.25 'DM Sans',system-ui,sans-serif;opacity:.8;margin-top:1px;overflow-wrap:anywhere}#vst:empty{display:none}
 #vbar .vb{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;flex:none}
 #vbar svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:700px){#vsb{padding:3px 12px 4px}#vtit{font-size:14px}#vst{font-size:12px}}@media(max-width:700px) and (min-height:561px){#pad{margin-left:-110px;width:220px;height:220px;bottom:calc(2px + env(safe-area-inset-bottom,0px))}#pad button{width:80px;height:80px;font-size:40px}#u{left:70px;top:8px}#l{left:0;top:76px}#r{left:140px;top:76px}#dn{left:70px;top:140px}}
-#vedit{width:auto!important;padding:0 14px!important;font-size:14px}
+#vedit,#vpub{width:auto!important;padding:0 14px!important;font-size:14px}
 #vmute .sl{display:none}#vmute.off .sl{display:block}#vmute.off{opacity:.75}
 #vshw{display:contents}
 #vshm{position:absolute;right:8px;top:calc(100% + 6px);background:var(--card);border:1px solid var(--gold);border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:230px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
 #vshm[hidden]{display:none}
 #vshm a,#vshm button{display:flex;align-items:center;justify-content:center;padding:11px 8px;border-radius:8px;border:1px solid var(--gold);background:transparent;color:var(--ink);text-decoration:none;font:inherit;cursor:pointer}
 #vshm .wide{grid-column:1/-1}
-@media(max-width:520px){#vedit span{display:none}#vedit{width:40px!important;padding:0!important}}
+@media(max-width:520px){#vedit span,#vpub span{display:none}#vedit,#vpub{width:40px!important;padding:0!important}}
 
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:8px 12px;border-radius:999px;font-size:13px;letter-spacing:.06em}.chips button.on{background:var(--gold);color:var(--onacc)}
 #hvis{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px 0 10px;background:var(--bg);--cw:min(84vw,340px,calc((100dvh - 320px)*.75))}#hvis[hidden]{display:none}
@@ -81,12 +81,12 @@ body.vw>header{display:none}#mlo{position:fixed;right:max(10px,env(safe-area-ins
 .pcard::before{background:linear-gradient(180deg,rgba(0,0,0,.66) 0,rgba(0,0,0,.2) 40%,rgba(0,0,0,0) 54%,rgba(0,0,0,.25) 66%,rgba(0,0,0,.78) 100%)}
 #gbs{display:flex;gap:2px;margin:6px 0}#gbs button{background:transparent;border:0;font-size:30px;line-height:1;padding:2px 4px;color:#e0a800;cursor:pointer}#gbs button.on{color:#e0a800}#gbs+small{opacity:.7}.gbe .gst{color:#e0a800;letter-spacing:1px}#gbsum{margin:0 0 6px;opacity:.9}
 </style></head><body>
-<header><h1><a href="./" aria-label="Torna al sito Museoon"><svg class="mlogo lh" viewBox="0 0 274 44" role="img" aria-label="Museoon"><use href="#mlogo"/></svg></a></h1><button id="bmc" hidden>Crea il tuo museo</button><button id="bsave" hidden>Salva</button><button id="new" hidden>Resetta mappa</button><button id="bv" class="on">Visita</button><button id="be">Editor</button><button id="bpub" hidden>Pubblica</button><button id="bhome" aria-label="Torna al menu">Menu</button></header>
+<header><h1><a href="./" aria-label="Torna al sito Museoon"><svg class="mlogo lh" viewBox="0 0 274 44" role="img" aria-label="Museoon"><use href="#mlogo"/></svg></a></h1><button id="bmc" hidden>Crea il tuo museo</button><button id="bsave" hidden>Salva</button><button id="new" hidden>Resetta mappa</button><button id="bv" class="on">Visita</button><button id="be">Editor</button><button id="bhome" aria-label="Torna al menu">Menu</button></header>
 <main id="view">
 <div id="vbar"><div id="vlogo" role="button" tabindex="0" aria-label="Torna alla homepage di Museoon"><svg class="mlogo lv" viewBox="0 0 274 44" role="img" aria-label="Museoon"><use href="#mlogo"/></svg></div>
 <div id="vshw"><button id="vshare" class="vb" type="button" aria-label="Condividi il museo" aria-expanded="false" title="Condividi"><svg class="ic" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg></button>
 <div id="vshm" hidden><a data-s="wa" target="_blank" rel="noopener">WhatsApp</a><a data-s="fb" target="_blank" rel="noopener">Facebook</a><a data-s="x" target="_blank" rel="noopener">X</a><a data-s="tg" target="_blank" rel="noopener">Telegram</a><button id="vcp" type="button" class="wide">Copia il link</button><button id="vsn" type="button" class="wide" hidden>Altre app…</button></div></div>
-<button id="vedit" class="vb" type="button" hidden aria-label="Modifica il museo" title="Modifica il museo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Modifica</span></button>
+<button id="vedit" class="vb" type="button" hidden aria-label="Modifica il museo" title="Modifica il museo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg><span>Modifica</span></button><button id="vpub" class="vb" type="button" hidden aria-label="Pubblica il museo" title="Pubblica il museo"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></svg><span>Pubblica</span></button>
 <button id="vmute" class="vb" type="button" aria-label="Audio" aria-pressed="false" title="Spegni l'audio"><svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/><path class="sl" d="M3 3l18 18"/></svg></button>
 <button id="vback" class="vb" type="button" aria-label="Torna indietro" title="Torna indietro"><svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button></div>
 <div id="vsb"><div id="vtit"></div><div id="vst"></div></div>
@@ -627,7 +627,7 @@ let curCat='',curAge='tutti';
 function applyRec(r){curCat=r.cat||'';curAge=r.age||'tutti';curAuthor=r.author||'';map=r.map;N=map.length;S=640/N;start=r.start;col=r.col||{};sty=r.sty||{};def=r.def||{...BASE};deco=r.deco||{};deco.arrows=deco.arrows||{};deco.ropes=deco.ropes||{};if(!deco.lights)deco.lights=defLights();ropesV2(deco);art=r.art||{};tex={};curName=r.name||''}
 const lib=()=>new Promise(ok=>{if(!db)return ok([]);const q=db.transaction('kv').objectStore('kv').getAllKeys();q.onsuccess=()=>ok(q.result.filter(k=>String(k).startsWith('m:')).map(k=>k.slice(2)));q.onerror=()=>ok([])});
 const delKey=k=>{if(!db)return;try{db.transaction('kv','readwrite').objectStore('kv').delete(k)}catch(e){}if(window.onDelKey)window.onDelKey(k)};
-function enter(edit){inWorld=true;mTitle=lastPlan;lastPlan='';eyeH=EYE;N=map.length;S=640/N;ro=!edit;if($('#d').open)$('#d').close();document.body.classList.toggle('ro',ro);$('#home').hidden=true;$('#be').hidden=ro;$('#bsave').hidden=ro;$('#bpub').hidden=ro;savedSig=ro?'':artSig();$('#bmc').hidden=ro;$('#new').hidden=ro;
+function enter(edit){inWorld=true;mTitle=lastPlan;lastPlan='';eyeH=EYE;N=map.length;S=640/N;ro=!edit;if($('#d').open)$('#d').close();document.body.classList.toggle('ro',ro);$('#home').hidden=true;$('#be').hidden=ro;$('#bsave').hidden=ro;savedSig=ro?'':artSig();$('#bmc').hidden=ro;$('#new').hidden=ro;
 $('#cw').value=def.wall;$('#cf').value=def.floor;$('#cc').value=def.ceil||'#eeebe0';$('#mw').value=(def.mat||{}).w||'cl';$('#mf').value=(def.mat||{}).f||'pk';$('#mcm').value=(def.mat||{}).c||'li';syncArtC();if(edit){save('art',art);saveMap()}
 tool='muro';document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t==='muro'));selL=selR=null;$('#help').textContent=help.muro;updOpt();
 place();tab(false)}
@@ -763,7 +763,7 @@ for(const[x,y,i]of parts)col[x+','+y]=shadeHex(rm[i].style?.wall||CL.wall);
 const o0=rm[0],props={...tailProps};let st={x:o0.rx+Math.floor(o0.w/2),y:o0.ry+Math.floor(o0.h/2),d:o0.exit?o0.exit.d:1};
 if(o0.exit){const d=o0.exit.d,fx=DX[d],fy=DY[d],rx=-fy,ry=fx,cx=o0.rx+Math.floor(o0.w/2),cy=o0.ry+Math.floor(o0.h/2),[gx,gy]=o0.exit.cells[0],ok=(x,y)=>map[y]?.[x]===0&&roomAt[y][x]===0;
 props[gx+','+gy]={t:'gate',d};
-const back=[cx-fx,cy-fy];if(ok(...back))st={x:back[0],y:back[1],d};else st={x:cx,y:cy,d};
+const back=[cx,cy];if(ok(...back))st={x:back[0],y:back[1],d};else st={x:cx-fx,y:cy-fy,d};
 const dk=[[cx+rx,cy+ry],[cx+rx-fx,cy+ry-fy]];dk.forEach(([x,y],i)=>{if(ok(x,y)&&!(x===st.x&&y===st.y))props[x+','+y]={t:'desk',d:(d+3)%4,m:i===0}})}
 lastPlan=title;return{N:n,map,start:st,col,def:{wall:CL.wall,floor:CL.floor,ceil:CL.ceil,...(M.fonts&&(M.fonts.ti||M.fonts.tx)?{fonts:{ti:M.fonts.ti||'',tx:M.fonts.tx||''}}:{}),...(M.mats&&Object.keys(M.mats).length?{mat:{...M.mats}}:{}),...(M.art&&Object.keys(M.art).length?{art:{...M.art}}:{})},deco:{arrows,ropes:{},lights,rv:2,cc,props},sty,art,rooms:R}}
 /* interfaccia */
@@ -1068,7 +1068,7 @@ $('#hpr').onclick=()=>{const c=$('#hcar');c.scrollBy({left:-(c.children[0].offse
 let sndOff=false,mTitle='',lastPlan='';const SHARE_BASE='https://museoon.com/';const BISL={angelico:'beato-angelico',modigliani:'amedeo-modigliani',tizvec:'tiziano-vecellio',renoir:'renoir',s11:'11-settembre',tiziano:'tiziano-venezia',patagonia:'patagonia'};function shareUrl(){try{const s=window.MMcloud&&MMcloud.state();if(s&&s.curCloudId)return SHARE_BASE+(s.slugMap[s.curCloudId]?'#/'+s.slugMap[s.curCloudId]:'#cloud='+encodeURIComponent(s.curCloudId));if(s&&s.curSlug)return SHARE_BASE+'#/'+(BISL[s.curSlug]||s.curSlug)}catch(e){}return SHARE_BASE}
 function topTitle(){return curName||mTitle||'Il mio museo'}
 function vsbCol(){const s=$('#vsb');if(!s)return;const h=/^#[0-9a-f]{6}$/i.test(def&&def.wall)?def.wall:null;if(!h){['--vsb-bg','--vsb-fg','--vsb-bd'].forEach(k=>s.style.removeProperty(k));return}const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,L=(.299*r+.587*g+.114*b)/255,fl=/^#[0-9a-f]{6}$/i.test(def.floor)?def.floor:h;s.style.setProperty('--vsb-bg',h);s.style.setProperty('--vsb-fg',L>.58?'#161619':'#f6f4ee');s.style.setProperty('--vsb-bd',fl)}
-function updTop(){const t=topTitle(),e=$('#vtit');if(!e)return;vsbCol();e.textContent=t;e.title=t;const pi=Object.values(art).flat().find(i=>i.k==='poster'),sb=(pi&&pi.text||'').trim();$('#vst').textContent=sb;$('#vedit').hidden=!!ro}
+function updTop(){const t=topTitle(),e=$('#vtit');if(!e)return;vsbCol();e.textContent=t;e.title=t;const pi=Object.values(art).flat().find(i=>i.k==='poster'),sb=(pi&&pi.text||'').trim();$('#vst').textContent=sb;$('#vedit').hidden=!!ro;$('#vpub').hidden=!!ro}
 function shareTxt(){return 'Visita il museo «'+topTitle()+'» su Museoon: un museo in 3D da esplorare dal telefono.'}
 function shareOpen(on){const m=$('#vshm');if(on){const u=encodeURIComponent(shareUrl()),t=encodeURIComponent(shareTxt()),L={wa:'https://wa.me/?text='+t+'%20'+u,fb:'https://www.facebook.com/sharer/sharer.php?u='+u+'&quote='+t,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,tg:'https://t.me/share/url?url='+u+'&text='+t};for(const k in L)m.querySelector('[data-s='+k+']').href=L[k];$('#vsn').hidden=!navigator.share}m.hidden=!on;$('#vshare').setAttribute('aria-expanded',on?'true':'false')}
 $('#vshare').onclick=e=>{e.stopPropagation();shareOpen($('#vshm').hidden)};
@@ -1076,7 +1076,7 @@ document.addEventListener('click',e=>{if(!$('#vshm').hidden&&!e.target.closest('
 $('#vshm').onclick=e=>{if(e.target.closest('a'))setTimeout(()=>shareOpen(false),60)};
 $('#vcp').onclick=async()=>{const s=shareTxt()+' '+shareUrl();try{await navigator.clipboard.writeText(s)}catch(_){const t=document.createElement('textarea');t.value=s;document.body.append(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}toast('Link copiato.');shareOpen(false)};
 $('#vsn').onclick=()=>{try{navigator.share({title:'Museoon',text:shareTxt(),url:shareUrl()}).catch(()=>{})}catch(_){}shareOpen(false)};
-$('#vedit').onclick=()=>{if(!ro&&!anim)tab(true)};
+$('#vedit').onclick=()=>{if(!ro&&!anim)tab(true)};$('#vpub').onclick=()=>{if(!ro&&!anim)openSv('publish')};
 $('#vback').onclick=()=>{if(insp){backInsp();return}if(anim)return;if(ro){held.clear();$('#ex').showModal()}else if(dirty())openSv('exit',home);else home()};
 function muteApply(){document.querySelectorAll('audio,video').forEach(e=>{if(sndOff){if(!e.muted){e._wm=1;e.muted=true}}else if(e._wm){e._wm=0;e.muted=false}});if(yf&&yf.src)yf.src=yf.src.replace(/&mute=1/,'')+(sndOff?'&mute=1':'');const b=$('#vmute');b.classList.toggle('off',sndOff);b.setAttribute('aria-pressed',sndOff?'true':'false');b.title=sndOff?"Riattiva l'audio":"Spegni l'audio"}
 $('#vmute').onclick=()=>{sndOff=!sndOff;muteApply()};
@@ -1102,7 +1102,7 @@ function openSv(mode,next){svMode=mode;svNext=next||null;$('#svn').value=curName
 $('#svt').textContent=mode==='save'?'Salva il museo':mode==='exit'?'Vuoi salvare e pubblicare il museo prima di uscire?':'Pubblica il museo';
 $('#svok').textContent=mode==='save'?'Salva':mode==='exit'?'Salva e pubblica':'Pubblica';$('#svx').hidden=mode!=='exit';
 try{if(window.onSvOpen)window.onSvOpen(mode)}catch(e){}$('#sv').showModal()}
-$('#bsave').onclick=()=>openSv('save');$('#bpub').onclick=()=>openSv('publish');$('#svx').onclick=()=>{$('#sv').close();const n=svNext;svNext=null;if(n)n()};
+$('#bsave').onclick=()=>openSv('save');$('#svx').onclick=()=>{$('#sv').close();const n=svNext;svNext=null;if(n)n()};
 $('#svn').oninput=()=>{ovw=false;$('#sve').textContent=''};$('#svno').onclick=()=>$('#sv').close();
 $('#svok').onclick=async()=>{const name=$('#svn').value.trim().replace(/^m:/,''),e=$('#sve');if(!name){e.textContent='Scrivi un nome per il museo.';return}
 if(!db){e.textContent='Il salvataggio non è disponibile in questo browser.';return}

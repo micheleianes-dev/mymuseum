@@ -41,6 +41,8 @@ let r=await sb.rpc('museum_save',args());
 if(r.error&&id&&/non puoi modificare|password errata/i.test(r.error.message||'')&&!np){throw new Error('Questo museo ha una password che non è su questo dispositivo: usa «I miei musei» per modificarlo con la password.')}
 if(r.error)throw r.error;id=r.data;
 cidMap[name]=id;if(meta.gb)gbMap[meta.gb]=id;save('cid:'+name,id);save('cts:'+name,new Date().toISOString());save('sec:'+name,np||sec);if(np){save('prot:'+name,'1');pendPw=''}
+try{const x=await sb.from('museums').select('slug').eq('id',id).single();if(x.data&&x.data.slug)slugMap[id]=x.data.slug}catch(e){}
+if(typeof curName!=='undefined'&&curName===name){curCloudId=id;if(slugMap[id]&&window.self!==window.top)try{parent.postMessage({mm:'nav',slug:slugMap[id]},'*')}catch(e){}}
 if(!silent)toast('Museo salvato sul server ✓ Ora è visibile a tutti.');const my=q('#cmy');if(my&&my.open)myList();return true}
 catch(e){lastErr=errTxt(e);toast('Salvataggio sul server non riuscito: '+lastErr+' Il museo è salvo sul dispositivo.');return false}finally{busy=false}}
 async function pullOwn(){if(!user||!sb)return;try{const r=await sb.from('museums').select('id,title,visibility,updated_at').eq('owner',user.id);if(r.error)throw r.error;let fresh=0;
@@ -137,7 +139,7 @@ q('#pbt').textContent=ok?'Museo pubblicato ✓':'Non sono riuscito a pubblicare'
 window.onSaved=async(name,mode)=>{if(!sb)await loadSb();if(!sb){showPub(false,'Serve la connessione a internet.');return false}
 let rec=null;for(let i=0;i<25&&!rec;i++){rec=await get('m:'+name);if(!rec)await new Promise(r=>setTimeout(r,150))}if(!rec){showPub(false,'Museo non trovato sul dispositivo.');return false}
 clearTimeout(sched[name]);const ok=await push(name,rec,true);if(!ok){showPub(false,lastErr);return false}
-const id=cidMap[name];let slug='';try{const x=await sb.from('museums').select('slug').eq('id',id).single();slug=(x.data&&x.data.slug)||''}catch(e){}if(slug)slugMap[id]=slug;
+const id=cidMap[name],slug=slugMap[id]||'';
 const url='https://museoon.com/'+(slug?'#/'+slug:'#cloud='+id);if(mode==='exit'){toast('Museo pubblicato ✓');return true}showPub(true,'',url);return true}
 const sv=q('#sv p');if(sv)sv.textContent='Il museo viene salvato su questo dispositivo e sul server, con tutte le opere: chiunque potrà visitarlo.'}
 async function start(){let t=0;while(!db){if(++t>100)return;await new Promise(r=>setTimeout(r,100))}

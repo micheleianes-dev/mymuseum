@@ -1016,10 +1016,10 @@ $('#gbok').onclick=async()=>{const n=$('#gbn').value.trim().slice(0,40),m=$('#gb
 if(!db){e.textContent='Il salvataggio non è disponibile in questo browser.';return}
 const k='gb:'+gbId(),a=(await get(k))||[];a.push({n,m,t:Date.now(),...(gbV?{r:gbV}:{})});save(k,a.slice(-300));if(n)save('gbname',n);$('#gbm').value='';gbV=0;gbStars();e.textContent='';await gbRender()};
 let gbArm;$('#gbc').onclick=()=>{const b=$('#gbc');if(!gbArm){gbArm=1;b.textContent='Sicuro?';setTimeout(()=>{gbArm=0;b.textContent='Svuota il libro'},3000)}else{gbArm=0;b.textContent='Svuota il libro';delKey('gb:'+gbId());gbRender()}};
-let tvP;function openTV(edit){loadShow('Scarico le opere di Tiziano…');return(tvP=tvP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='tizianovecellio.js';e.onload=ok;e.onerror=()=>ko(new Error('tv'));document.head.append(e)})).then(()=>window.tvOpen(edit)).catch(()=>{tvP=null;loadHide();toast('Non riesco a caricare il museo di Tiziano. Riprova.')})}
-let mdP;function openMD(edit){loadShow('Scarico le opere di Modigliani…');return(mdP=mdP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='modigliani.js';e.onload=ok;e.onerror=()=>ko(new Error('md'));document.head.append(e)})).then(()=>window.mdOpen(edit)).catch(()=>{mdP=null;loadHide();toast('Non riesco a caricare il museo di Modigliani. Riprova.')})}
-let patP;function openPatagonia(edit){loadShow('Scarico il museo della Patagonia…');return(patP=patP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='patagonia.js';e.onload=ok;e.onerror=()=>ko(new Error('pat'));document.head.append(e)})).then(()=>window.patOpen(edit)).catch(()=>{patP=null;loadHide();toast('Non riesco a caricare il museo della Patagonia. Riprova.')})}
-let s11P;function openS11(edit){loadShow('Scarico il museo dell\u201911 settembre…');return(s11P=s11P||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='sept11.js';e.onload=ok;e.onerror=()=>ko(new Error('s11'));document.head.append(e)})).then(()=>window.s11Open(edit)).catch(()=>{s11P=null;loadHide();toast('Non riesco a caricare il museo dell\u201911 settembre. Riprova.')})}
+let tvP;function openTV(edit){loadShow('Scarico le opere di Tiziano…');return(tvP=tvP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='tizianovecellio.js?v=20261221a';e.onload=ok;e.onerror=()=>ko(new Error('tv'));document.head.append(e)})).then(()=>window.tvOpen(edit)).catch(()=>{tvP=null;loadHide();toast('Non riesco a caricare il museo di Tiziano. Riprova.')})}
+let mdP;function openMD(edit){loadShow('Scarico le opere di Modigliani…');return(mdP=mdP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='modigliani.js?v=20261221a';e.onload=ok;e.onerror=()=>ko(new Error('md'));document.head.append(e)})).then(()=>window.mdOpen(edit)).catch(()=>{mdP=null;loadHide();toast('Non riesco a caricare il museo di Modigliani. Riprova.')})}
+let patP;function openPatagonia(edit){loadShow('Scarico il museo della Patagonia…');return(patP=patP||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='patagonia.js?v=20261221a';e.onload=ok;e.onerror=()=>ko(new Error('pat'));document.head.append(e)})).then(()=>window.patOpen(edit)).catch(()=>{patP=null;loadHide();toast('Non riesco a caricare il museo della Patagonia. Riprova.')})}
+let s11P;function openS11(edit){loadShow('Scarico il museo dell\u201911 settembre…');return(s11P=s11P||new Promise((ok,ko)=>{const e=document.createElement('script');e.src='sept11.js?v=20261221a';e.onload=ok;e.onerror=()=>ko(new Error('s11'));document.head.append(e)})).then(()=>window.s11Open(edit)).catch(()=>{s11P=null;loadHide();toast('Non riesco a caricare il museo dell\u201911 settembre. Riprova.')})}
 async function listUI(edit){const box=$('#hlist');box.innerHTML='';box.hidden=false;$('#hmenu').hidden=true;let n=0;const hid=(await get('hid'))||[];
 const h=document.createElement('strong');h.textContent=edit?'Carica un museo':'Visita un museo';box.append(h);
 const add=(label,fn,key)=>{n++;const r=document.createElement('div');r.className='hrow';const b=document.createElement('button');b.textContent=label;b.onclick=fn;r.append(b);
@@ -1036,7 +1036,7 @@ $('#hn').onclick=startNew;$('#hl').onclick=()=>listUI(true);$('#bhome').onclick=
 
 /* ===== Visita un museo: poster a scorrimento con ricerca e categorie ===== */
 const CATS=['ARTE','STORIA','PERSONE',"CREATIVITA'",'CONOSCENZA','SPORT','PERSONALE'];
-let thP;function loadThumbs(){return window.THUMBS?Promise.resolve():(thP=thP||new Promise(ok=>{const e=document.createElement('script');e.src='thumbs.js';e.onload=ok;e.onerror=ok;document.head.append(e)}))}
+let thP;function loadThumbs(){return window.THUMBS?Promise.resolve():(thP=thP||new Promise(ok=>{const e=document.createElement('script');e.src='thumbs.js?v=20261221a';e.onload=ok;e.onerror=ok;document.head.append(e)}))}
 const TEMPLE='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2.5 11h27z"/><rect x="5" y="13" width="3.2" height="11" rx=".6"/><rect x="11" y="13" width="3.2" height="11" rx=".6"/><rect x="17.8" y="13" width="3.2" height="11" rx=".6"/><rect x="23.8" y="13" width="3.2" height="11" rx=".6"/><rect x="2.5" y="26" width="27" height="3" rx=".8"/></svg>';
 let visItems=[],visQ='',visC='',visUrls=[];
 function visClose(){visUrls.forEach(u=>URL.revokeObjectURL(u));visUrls=[];const v=$('#hvis'),h=$('#home .hc');if(v)v.hidden=true;if(h)h.hidden=false}
@@ -1131,6 +1131,6 @@ $('#lgok').onclick=()=>{$('#lgd').close();if(EMB){try{parent.postMessage({mm:'cl
 for(const id of['#vlogo','#mlo']){const e=$(id);e.onclick=toSite;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toSite()}}}
 if(document.readyState==='complete')setTimeout(route,0);else addEventListener('load',()=>setTimeout(route,0));
 (async()=>{db=await idb();emptyState();if(!init3D())return;ready=true;$('#help').textContent=help.muro;place();resize();hud();new ResizeObserver(resize).observe($('#stage'));home()})();
-</script><script src="angelico.js"></script><script src="cloud.js"></script></body></html>
+</script><script src="angelico.js?v=20261221a"></script><script src="cloud.js?v=20261221a"></script></body></html>
 
 </body></html>

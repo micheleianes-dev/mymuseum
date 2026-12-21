@@ -180,8 +180,10 @@ function create(){if(appOpen)return;openApp('create')}
 
 /* il Museum creator si apre dentro il sito */
 let appOpen=false;
-let openedAt=0;function openApp(h){['#dInfo','#dMine','#dShow'].forEach(x=>$(x).close());const w=$('#ifw'),f=document.createElement('iframe');w.innerHTML='';f.id='appf';f.title='Museoon';f.allow='fullscreen; autoplay';f.src='app.html?embed=1#'+h;w.append(f);$('#oh').hidden=/^(visit|cloud)=/.test(h);$('#appw').hidden=false;document.documentElement.style.overflow='hidden';openedAt=Date.now();if(!appOpen){appOpen=true;try{if(!(history.state&&history.state.mm))history.pushState({mm:1},'')}catch(e){}}}
-function closeApp(back){if(!appOpen)return;appOpen=false;if(/^#(visit|cloud)=/.test(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}$('#appw').hidden=true;try{const f=$('#appf');if(f&&f.contentWindow){if(f.contentWindow.relGL)f.contentWindow.relGL()}}catch(e){}$('#ifw').innerHTML='';document.documentElement.style.overflow='';loadCloud();loadStats();}
+const BI={'beato-angelico':'visit=angelico','amedeo-modigliani':'visit=modigliani','tiziano-vecellio':'visit=tizvec','renoir':'visit=renoir','11-settembre':'visit=s11','tiziano-venezia':'visit=tiziano','patagonia':'visit=patagonia'},CS={};
+function niceSlug(h){const m=h.match(/^(visit|cloud)=([\w-]+)$/);if(!m)return'';if(m[1]==='cloud')return CS[m[2]]||'';return Object.keys(BI).find(k=>BI[k]===h)||''}
+let openedAt=0;function openApp(h){['#dInfo','#dMine','#dShow'].forEach(x=>$(x).close());const w=$('#ifw'),f=document.createElement('iframe');w.innerHTML='';f.id='appf';f.title='Museoon';f.allow='fullscreen; autoplay';f.src='app.html?embed=1#'+h;w.append(f);$('#oh').hidden=/^(visit|cloud)=/.test(h);$('#appw').hidden=false;document.documentElement.style.overflow='hidden';openedAt=Date.now();if(!appOpen){appOpen=true;try{if(!(history.state&&history.state.mm))history.pushState({mm:1},'')}catch(e){}}try{const sl=niceSlug(h);if(sl)history.replaceState(history.state,'','#/'+sl)}catch(e){}}
+function closeApp(back){if(!appOpen)return;appOpen=false;if(/^#(\/|visit=|cloud=)/.test(location.hash))try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}$('#appw').hidden=true;try{const f=$('#appf');if(f&&f.contentWindow){if(f.contentWindow.relGL)f.contentWindow.relGL()}}catch(e){}$('#ifw').innerHTML='';document.documentElement.style.overflow='';loadCloud();loadStats();}
 addEventListener('message',e=>{const f=$('#appf');if(!(f&&e.source===f.contentWindow&&e.data))return;if(e.data.mm==='close')closeApp(true);else if(e.data.mm==='hdr')$('#oh').hidden=!e.data.show});
 addEventListener('popstate',()=>{if(appOpen&&Date.now()-openedAt>1200)closeApp(false)});
 (()=>{const h=document.querySelector('body>header').cloneNode(true),w=el('div');h.querySelector('a[href="./"]').onclick=e=>{e.preventDefault();closeApp(true)};h.querySelector('a[href="#catalogo"]').onclick=e=>{e.preventDefault();closeApp(true);setTimeout(()=>$('#catalogo').scrollIntoView(),60)};w.append(h);$('#oh').append(w)})();
@@ -196,10 +198,12 @@ const b=el('button',{type:'button'});const th=meta&&meta.thumb instanceof Blob?e
 db.close();$('#mineP').textContent=names.length?'Musei salvati su questo dispositivo.':'Non hai ancora musei su questo dispositivo: creane uno.'}catch(e){$('#mineP').textContent='Non hai ancora musei su questo dispositivo: creane uno.'}}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
 /* musei pubblicati dagli utenti */
-async function loadCloud(){ALL=M.slice();try{const r=await fetch(SB+'/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb&order=updated_at.desc&limit=24',{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
-for(const m of rows)ALL.push({k:'cloud='+m.id,t:m.title,c:m.category||'Personale',age:m.age||'tutti',a:m.author||'',img:typeof m.thumb==='string'&&m.thumb.startsWith(PFX)?m.thumb:'',d:m.subtitle||''});}catch(e){}cards()}
+async function loadCloud(){ALL=M.slice();try{const q='/rest/v1/museums?select=id,title,subtitle,category,age,author,thumb',o='&order=updated_at.desc&limit=24';let r=await fetch(SB+q+',slug'+o,{headers:{apikey:KEY}});if(!r.ok)r=await fetch(SB+q+o,{headers:{apikey:KEY}});if(!r.ok)return;const rows=await r.json();
+for(const m of rows){if(m.slug)CS[m.id]=m.slug;ALL.push({k:'cloud='+m.id,t:m.title,c:m.category||'Personale',age:m.age||'tutti',a:m.author||'',img:typeof m.thumb==='string'&&m.thumb.startsWith(PFX)?m.thumb:'',d:m.subtitle||''})}}catch(e){}cards()}
 cards();loadCloud();loadStats();loadStats();
-if(/^#(visit|cloud)=[\w-]+$/.test(location.hash))setTimeout(()=>openApp(location.hash.slice(1)),50);
+async function goHash(){const h=location.hash,m=h.match(/^#\/([\w-]+)\/?$/);if(m){const s=m[1];if(BI[s])return openApp(BI[s]);try{const r=await fetch(SB+'/rest/v1/museums?select=id&slug=eq.'+encodeURIComponent(s)+'&limit=1',{headers:{apikey:KEY}}),j=await r.json();if(j&&j[0]){CS[j[0].id]=s;return openApp('cloud='+j[0].id)}}catch(e){}return}
+if(/^#(visit|cloud)=[\w-]+$/.test(h))openApp(h.slice(1))}
+setTimeout(goHash,50);
 </script>
 </body>
 </html>

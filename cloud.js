@@ -3,7 +3,7 @@
 'use strict';
 const SB_URL='https://lbengyhgfgtykjycwbck.supabase.co',SB_KEY='sb_publishable_wGjyNCoSlq0UVkK3qEPrMg_RXiXQHpM',BUCKET='museum-images';
 const PFX=window.__fakeSb?'data:':SB_URL+'/storage/v1/object/public/'+BUCKET+'/',okUrl=u=>typeof u==='string'&&u.startsWith(PFX),TA=['Int8Array','Uint8Array','Uint8ClampedArray','Int16Array','Uint16Array','Int32Array','Uint32Array','Float32Array','Float64Array'];
-let sb=null,user=null,cidMap={},gbMap={},rateMap={},curCloudId=null,curSlug=null,pendSlug=null,pendPw='',muted=false,mode='in',busy=false;
+let sb=null,user=null,cidMap={},gbMap={},rateMap={},slugMap={},curCloudId=null,curSlug=null,pendSlug=null,pendPw='',muted=false,mode='in',busy=false;
 const q=s=>document.querySelector(s),mk=(t,p,x)=>{const e=document.createElement(t);if(p)Object.assign(e,p);if(x)e.append(...[].concat(x));return e};
 const siteRoot=()=>location.href.replace(/[#?].*$/,'').replace(/[^/]*$/,'');
 const ERR={'Invalid login credentials':'Email o password non corretti.','User already registered':'Esiste già un account con questa email.','Email not confirmed':'Conferma prima la tua email: controlla la posta.','Password should be at least 6 characters':'La password deve avere almeno 6 caratteri.','Unable to validate email address: invalid format':'L’indirizzo email non è valido.'};
@@ -116,7 +116,7 @@ async function cloudGb(t){const r=await sb.from('guestbook').select('name,messag
 function hook(){
 const _save=window.save;window.save=function(k,v){const r=_save.apply(this,arguments);if(!muted&&sb&&typeof k==='string'&&k.startsWith('m:')&&v&&v.map)schedulePush(k.slice(2),v);return r};
 window.onDelKey=async k=>{if(muted||!sb||typeof k!=='string'||!k.startsWith('m:'))return;const n=k.slice(2),id=cidMap[n];if(!id)return;const sec=await get('sec:'+n);if(!sec)return;const r=await sb.rpc('museum_delete',{p_id:id,p_secret:sec});if(!r.error){delete cidMap[n];delKey('cid:'+n);delKey('cts:'+n);delKey('sec:'+n)}};
-const _ap=window.applyRec;window.applyRec=function(r){pendSlug=null;curSlug=null;curCloudId=r&&(r.cloudId||cidMap[r.name])||null;return _ap.apply(this,arguments)};
+const _ap=window.applyRec;window.applyRec=function(r){pendSlug=null;curSlug=null;curCloudId=r&&(r.cloudId||cidMap[r.name])||null;if(curCloudId&&!slugMap[curCloudId]&&sb){const cid=curCloudId;sb.from('museums').select('slug').eq('id',cid).single().then(x=>{if(x&&x.data&&x.data.slug)slugMap[cid]=x.data.slug},()=>{})}return _ap.apply(this,arguments)};
 const _en=window.enter;window.enter=function(edit){if(pendSlug){curSlug=pendSlug;curCloudId=null;pendSlug=null}else if(!curCloudId||edit)curSlug=null;return _en.apply(this,arguments)};
 for(const[fn,key]of[['openRenoir','renoir'],['openTiziano','tiziano'],['openTV','tizvec'],['openMD','modigliani'],['openS11','s11'],['openPatagonia','patagonia'],['openAngelico','angelico']]){const o=window[fn];if(typeof o!=='function')continue;window[fn]=function(edit){if(!edit){curCloudId=null;pendSlug=key;setTimeout(()=>{if(pendSlug===key)pendSlug=null},90000);track(key)}return o.apply(this,arguments)}}
 const _vis=window.visitUI;window.visitUI=async function(){await fetchRates();await _vis.apply(this,arguments);await addCloudItems()};
@@ -135,6 +135,6 @@ async function start(){let t=0;while(!db){if(++t>100)return;await new Promise(r=
 hook();await loadSb();if(!sb)return;
 sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){mode='new';acctDialog();fillAcct();q('#cxs').textContent='';q('#cxd').showModal();return}if(ev==='SIGNED_OUT'&&user)setUser(null)});
 try{const r=await sb.auth.getSession();if(r.data&&r.data.session)await setUser(r.data.session.user)}catch(e){}}
-let readyP=Promise.resolve();window.MMcloud={push,pullOwn,openAcct,openCloud,openMine:()=>openMy(),get ready(){return readyP},state:()=>({user:user&&user.id,cidMap,gbMap,curSlug,pendSlug,curCloudId})};
+let readyP=Promise.resolve();window.MMcloud={push,pullOwn,openAcct,openCloud,openMine:()=>openMy(),get ready(){return readyP},state:()=>({slugMap,user:user&&user.id,cidMap,gbMap,curSlug,pendSlug,curCloudId})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{readyP=start()});else readyP=start();
 })();

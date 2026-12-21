@@ -763,7 +763,7 @@ for(const[x,y,i]of parts)col[x+','+y]=shadeHex(rm[i].style?.wall||CL.wall);
 const o0=rm[0],props={...tailProps};let st={x:o0.rx+Math.floor(o0.w/2),y:o0.ry+Math.floor(o0.h/2),d:o0.exit?o0.exit.d:1};
 if(o0.exit){const d=o0.exit.d,fx=DX[d],fy=DY[d],rx=-fy,ry=fx,cx=o0.rx+Math.floor(o0.w/2),cy=o0.ry+Math.floor(o0.h/2),[gx,gy]=o0.exit.cells[0],ok=(x,y)=>map[y]?.[x]===0&&roomAt[y][x]===0;
 props[gx+','+gy]={t:'gate',d};
-const back=[cx-2*fx,cy-2*fy];if(ok(...back))st={x:back[0],y:back[1],d};else st={x:cx-fx,y:cy-fy,d};
+const back=[cx-fx,cy-fy];if(ok(...back))st={x:back[0],y:back[1],d};else st={x:cx,y:cy,d};
 const dk=[[cx+rx,cy+ry],[cx+rx-fx,cy+ry-fy]];dk.forEach(([x,y],i)=>{if(ok(x,y)&&!(x===st.x&&y===st.y))props[x+','+y]={t:'desk',d:(d+3)%4,m:i===0}})}
 lastPlan=title;return{N:n,map,start:st,col,def:{wall:CL.wall,floor:CL.floor,ceil:CL.ceil,...(M.fonts&&(M.fonts.ti||M.fonts.tx)?{fonts:{ti:M.fonts.ti||'',tx:M.fonts.tx||''}}:{}),...(M.mats&&Object.keys(M.mats).length?{mat:{...M.mats}}:{}),...(M.art&&Object.keys(M.art).length?{art:{...M.art}}:{})},deco:{arrows,ropes:{},lights,rv:2,cc,props},sty,art,rooms:R}}
 /* interfaccia */
@@ -1065,7 +1065,7 @@ $('#hq').oninput=()=>{visQ=$('#hq').value;$('#hbs').classList.toggle('on',!!visQ
 let hcR=0;$('#hcar').onscroll=()=>{cancelAnimationFrame(hcR);hcR=requestAnimationFrame(visCnt)};
 $('#hpr').onclick=()=>{const c=$('#hcar');c.scrollBy({left:-(c.children[0].offsetWidth+14),behavior:'smooth'})};$('#hnx').onclick=()=>{const c=$('#hcar');c.scrollBy({left:c.children[0].offsetWidth+14,behavior:'smooth'})};
 
-let sndOff=false,mTitle='',lastPlan='';const SHARE_BASE='https://museoon.com/';function shareUrl(){try{const s=window.MMcloud&&MMcloud.state();if(s&&s.curCloudId)return SHARE_BASE+'#cloud='+encodeURIComponent(s.curCloudId);if(s&&s.curSlug)return SHARE_BASE+'#visit='+s.curSlug}catch(e){}return SHARE_BASE}
+let sndOff=false,mTitle='',lastPlan='';const SHARE_BASE='https://museoon.com/';const BISL={angelico:'beato-angelico',modigliani:'amedeo-modigliani',tizvec:'tiziano-vecellio',renoir:'renoir',s11:'11-settembre',tiziano:'tiziano-venezia',patagonia:'patagonia'};function shareUrl(){try{const s=window.MMcloud&&MMcloud.state();if(s&&s.curCloudId)return SHARE_BASE+(s.slugMap[s.curCloudId]?'#/'+s.slugMap[s.curCloudId]:'#cloud='+encodeURIComponent(s.curCloudId));if(s&&s.curSlug)return SHARE_BASE+'#/'+(BISL[s.curSlug]||s.curSlug)}catch(e){}return SHARE_BASE}
 function topTitle(){return curName||mTitle||'Il mio museo'}
 function vsbCol(){const s=$('#vsb');if(!s)return;const h=/^#[0-9a-f]{6}$/i.test(def&&def.wall)?def.wall:null;if(!h){['--vsb-bg','--vsb-fg','--vsb-bd'].forEach(k=>s.style.removeProperty(k));return}const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,L=(.299*r+.587*g+.114*b)/255,fl=/^#[0-9a-f]{6}$/i.test(def.floor)?def.floor:h;s.style.setProperty('--vsb-bg',h);s.style.setProperty('--vsb-fg',L>.58?'#161619':'#f6f4ee');s.style.setProperty('--vsb-bd',fl)}
 function updTop(){const t=topTitle(),e=$('#vtit');if(!e)return;vsbCol();e.textContent=t;e.title=t;const pi=Object.values(art).flat().find(i=>i.k==='poster'),sb=(pi&&pi.text||'').trim();$('#vst').textContent=sb;$('#vedit').hidden=!!ro}

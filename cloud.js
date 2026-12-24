@@ -36,8 +36,9 @@ async function push(name,rec,silent){if(!sb)return false;if(busy){setTimeout(()=
 try{const tot=countBlobs(rec)+1;let n=0;const prog=()=>{n++;toast('Salvo sul server… '+Math.min(n,tot)+'/'+tot)};toast('Salvo sul server…');
 const meta=await mkMeta(rec),data=await enc(rec,prog);let thumb=null;if(meta.thumb){const t=await upBlob(meta.thumb,()=>{});thumb=t.__b}
 let id=cidMap[name]||null,sec=await get('sec:'+name)||'',np=pendPw||null;if(!sec){sec=np||rnd()}
-const args=()=>({p_id:id,p_secret:sec,p_new_secret:np,p_title:name,p_subtitle:meta.sub||'',p_category:rec.cat||'',p_age:rec.age||'tutti',p_author:(acct&&acct.name)||rec.author||'',p_data:data,p_thumb:thumb});
+const args=()=>({p_id:id,p_secret:sec,p_new_secret:np,p_title:name,p_subtitle:meta.sub||'',p_category:rec.cat||'',p_age:rec.age||'tutti',p_author:(acct&&acct.name)||rec.author||'',p_data:data,p_thumb:thumb,p_lang:(window.MMI18N&&MMI18N.valid(rec.lang))?rec.lang:'it'});
 let r=await sb.rpc('museum_save',args());
+if(r.error&&/p_lang|schema cache|could not find the function/i.test(r.error.message||'')){const a0=args();delete a0.p_lang;r=await sb.rpc('museum_save',a0)}
 if(r.error&&id&&/non puoi modificare|password errata/i.test(r.error.message||'')&&!np){throw new Error('Questo museo ha una password che non è su questo dispositivo: usa «I miei musei» per modificarlo con la password.')}
 if(r.error)throw r.error;id=r.data;
 cidMap[name]=id;if(meta.gb)gbMap[meta.gb]=id;save('cid:'+name,id);save('cts:'+name,new Date().toISOString());save('sec:'+name,np||sec);if(np){save('prot:'+name,'1');pendPw=''}

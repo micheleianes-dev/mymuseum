@@ -13,7 +13,7 @@ var FLAGS={
 it:'<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/></svg>',
 en:'<svg viewBox="0 0 60 40" aria-hidden="true"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="12"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="7"/></svg>'};
 var NAMES={en:'English',it:'Italiano'};
-function detect(){var s='';try{s=localStorage.getItem('mm_lang')||''}catch(e){}
+function detect(){var q='';try{q=new URLSearchParams(location.search).get('lang')||''}catch(e){}if(SUP.indexOf(q)>=0)return q;var s='';try{s=localStorage.getItem('mm_lang')||''}catch(e){}
 if(SUP.indexOf(s)>=0)return s;
 var ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''];
 for(var i=0;i<ls.length;i++)if(/^it(\b|-)/i.test(ls[i]))return'it';

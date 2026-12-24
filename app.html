@@ -178,7 +178,7 @@ const fw=k=>{const n=faceW(k);return n>1&&spanFree(k,n)?n:1};
 function owner(q){const[x,y,s]=q.split(',').map(Number);for(let i=1;i<3;i++){const a=(x-DY[s]*i)+','+(y+DX[s]*i)+','+s;if(art[a]?.length&&fw(a)>i)return a}return null}
 let mv=null,tstT;function toast(t){let e=document.getElementById('tst');if(!e){e=document.createElement('div');e.id='tst';document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(tstT);tstT=setTimeout(()=>e.hidden=true,2600)}
 let eyeH=.5;const artC={},TH=.03,WALLH=1.8,EYE=.5,lx256=p=>(p-128)/256,ly256=p=>(256-p)/256;
-let R3,scene,camera,world,statics,PLANE,BOX,ANISO=4,PR=1,PRMAX=1,PHOTOMAX=1536,raf=0,LIGHTS=[],LG={},wsig='',TX=null,vcur=null,vraf=0,lastT=0,slow=0,bn=0;
+let R3,scene,camera,world,statics,PLANE,BOX,LOW=false,PRm=0,prT=0,ANISO=4,PR=1,PRMAX=1,PHOTOMAX=1536,raf=0,LIGHTS=[],LG={},wsig='',TX=null,vcur=null,vraf=0,lastT=0,slow=0,bn=0;
 const faces={},built={},faceBlobs={},phCache=new Map(),vids={},bids=new WeakMap(),mg=document.createElement('canvas').getContext('2d');
 const bid=b=>bids.get(b)||(bids.set(b,++bn),bn);
 const hexRGB=h=>{const n=parseInt(h.slice(1),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
@@ -189,8 +189,10 @@ const ctex=c=>{const t=new THREE.CanvasTexture(c);t.anisotropy=ANISO;return t};
 function init3D(){
 const msg=t=>$('#stage').insertAdjacentHTML('beforeend','<p style="position:absolute;left:0;right:0;top:40%;text-align:center;padding:0 24px">'+t+'</p>');
 if(typeof THREE==='undefined'){msg('Il motore 3D non si è caricato. Controlla la connessione e ricarica la pagina.');return false}
-try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(e){msg('Questo browser non riesce a mostrare il 3D (WebGL non disponibile).');return false}
-PRMAX=Math.min(window.devicePixelRatio||1,2);PR=PRMAX;ANISO=Math.min(8,R3.capabilities.getMaxAnisotropy());
+LOW=(()=>{let n='';try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');if(g){const e=g.getExtension('WEBGL_debug_renderer_info');if(e)n=String(g.getParameter(e.UNMASKED_RENDERER_WEBGL));const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext()}}catch(e){}let s='';try{s=localStorage.getItem('mm_low')||''}catch(e){}
+return s==='1'||/swiftshader|llvmpipe|software|basic render|gma ?\d|hd graphics (2|3|4)\d{3}|hd graphics$|mali-4|powervr|geforce (6|7|8|9)\d{3}|radeon (x|hd) ?[1-5]\d{3}/i.test(n)||(navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2})();
+try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:!LOW,stencil:false,powerPreference:'high-performance'})}catch(e){msg('Questo browser non riesce a mostrare il 3D (WebGL non disponibile).');return false}
+PRMAX=Math.min(window.devicePixelRatio||1,LOW?1:2);PR=PRMAX;ANISO=Math.min(LOW?2:8,R3.capabilities.getMaxAnisotropy());
 R3.setClearColor(0x0b1513);scene=new THREE.Scene();scene.fog=new THREE.Fog(0x0b1513,4,16);
 camera=new THREE.PerspectiveCamera(66,1,.1,40);world=new THREE.Group();scene.add(world);
 PLANE=new THREE.PlaneGeometry(1,1);BOX=new THREE.BoxGeometry(1,1,1);
@@ -410,7 +412,7 @@ el.onloadedmetadata=()=>{const a=el.videoWidth/el.videoHeight||1.33;v.mesh.scale
 v.vt=new THREE.VideoTexture(el);v.vt.minFilter=THREE.LinearFilter;v.mesh.material.map=v.vt;v.mesh.material.needsUpdate=true;
 const p=el.play();if(p&&p.catch)p.catch(()=>{});vcur=k;const loop=()=>{render3();vraf=requestAnimationFrame(loop)};vraf=requestAnimationFrame(loop)}catch(e){vcur=null}}
 /* sincronizza scena e pareti con i dati (si richiama al ritorno dall'editor) */
-function setPhotoMax(){const n=Object.values(art).filter(l=>l.some(i=>i.k==='img')).length;PHOTOMAX=Math.min(R3.capabilities.maxTextureSize,n<=8?2048:n<=20?1536:n<=40?1024:n<=80?768:512)}
+function setPhotoMax(){const n=Object.values(art).filter(l=>l.some(i=>i.k==='img')).length;PHOTOMAX=Math.min(R3.capabilities.maxTextureSize,LOW?1024:2048,n<=8?2048:n<=20?1536:n<=40?1024:n<=80?768:512)}
 let syncRun=0;
 async function syncWorld(o={}){if(!R3)return;const id=++syncRun,sig=JSON.stringify([map,col,def,Object.keys(deco.ropes).sort(),deco.lights,deco.cc||0,deco.props||0,deco.thin||0,deco.wins||0]);if(sig!==wsig){wsig=sig;buildWorld()}setPhotoMax();if(def.fonts)await Promise.all([loadFont(def.fonts.ti),loadFont(def.fonts.tx)]);
 const sx=start?start.x:0,sy=start?start.y:0,dist=k=>{const[x,y]=k.split(',').map(Number);return Math.hypot(x-sx,y-sy)},
@@ -424,7 +426,9 @@ const x=cam.x-ca*off,z=cam.y-sa*off,a=cam.a+look.y,cp=Math.cos(look.p);camera.po
 function render3(){if(!R3||!cam||!ready)return;placeCamera();R3.render(scene,camera)}
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;render3()})}
 function fovFor(a){return Math.min(88,Math.max(48,2*Math.atan(Math.tan(33*Math.PI/180)/a)*180/Math.PI))}
-function perf(t){if(lastT){if(t-lastT>26)slow++;else slow=Math.max(0,slow-1);if(slow>6&&PR>1){PR=Math.max(1,PR-.25);slow=0;resize()}}lastT=t}
+function perf(t){if(lastT){if(t-lastT>26)slow++;else slow=Math.max(0,slow-1);if(slow>5){if(PR>.55){PR=Math.max(.55,+(PR-(PR>1?.25:.15)).toFixed(2));PRm=PR;slow=0;resize()}else if(!LOW){slow=0;try{localStorage.setItem('mm_low','1')}catch(e){}}}}lastT=t}
+function prMove(){clearTimeout(prT);if(PRm&&PR!==PRm){PR=PRm;resize()}}
+function prSettle(){clearTimeout(prT);prT=setTimeout(()=>{if(PRm&&PR<PRMAX){PR=PRMAX;resize()}},350)}
 const thinK=(ax,ay,bx,by)=>bx>ax?ax+','+ay+',1':bx<ax?bx+','+by+',1':by>ay?ax+','+ay+',2':bx+','+by+',2',isThinB=(ax,ay,bx,by)=>!!(deco.thin&&deco.thin[thinK(ax,ay,bx,by)]&&Math.abs(bx-ax)+Math.abs(by-ay)===1&&map[ay]?.[ax]===0&&map[by]?.[bx]===0);
 function faceOk(key){const[x,y,s]=key.split(',').map(Number);if(map[y]?.[x]===1&&map[y+DY[s]]?.[x+DX[s]]===0)return true;return map[y]?.[x]===0&&map[y+DY[s]]?.[x+DX[s]]===0&&isThinB(x,y,x+DX[s],y+DY[s])}
 const thinF=key=>{const[x,y]=key.split(',').map(Number);return map[y]?.[x]===0};
@@ -449,11 +453,11 @@ const angle=d=>(d-1)*Math.PI/2;
 const held=new Set(),tapU={};let drvRaf=0,dLast=0,wFront=null;
 function walkBlocked(x,y){const cx=Math.floor(x),cy=Math.floor(y);if(map[cy]?.[cx]!==0||['desk','book','pillar'].includes(deco.props?.[cx+','+cy]?.t))return true;const T=deco.thin;if(T){const B=.12;if((T[cx+','+cy+',1']&&x>cx+1-B)||(T[(cx-1)+','+cy+',1']&&x<cx+B)||(T[cx+','+cy+',2']&&y>cy+1-B)||(T[cx+','+(cy-1)+',2']&&y<cy+B))return true}return false}
 function walkFree(x,y){const R=.3;return!(walkBlocked(x-R,y-R)||walkBlocked(x+R,y-R)||walkBlocked(x-R,y+R)||walkBlocked(x+R,y+R))}
-function drive(){if(drvRaf)return;if(look.y||look.p)lookBack();dLast=0;wFront=front();
+function drive(){if(drvRaf)return;prMove();if(look.y||look.p)lookBack();dLast=0;wFront=front();
 drvRaf=requestAnimationFrame(function f(t){if(!dLast)dLast=t;const dt=Math.min(.05,(t-dLast)/1000);dLast=t;
 if(insp||anim||$('#d').open||$('#view').hidden){drvRaf=0;return}
 const on=k=>held.has(k)||tapU[k]>t,tr=(on('r')?1:0)-(on('l')?1:0),fw=(on('u')?1:0)-(on('d')?1:0);
-if(!tr&&!fw){drvRaf=0;lastT=0;hud();return}
+if(!tr&&!fw){drvRaf=0;lastT=0;prSettle();hud();return}
 if(tr)cam.a+=tr*2.2*dt;
 if(fw){const sp=3.2*dt*fw,dx=Math.cos(cam.a)*sp,dy=Math.sin(cam.a)*sp;if(walkFree(pos.x+dx,pos.y))pos.x+=dx;if(walkFree(pos.x,pos.y+dy))pos.y+=dy}
 pos.d=((Math.round(cam.a/(Math.PI/2))+1)%4+4)%4;cam.x=pos.x;cam.y=pos.y;render3();perf(t);const fk=front();if(fk!==wFront){wFront=fk;hud()}
@@ -581,8 +585,8 @@ onkeyup=e=>{held.delete(KM[e.key])};onblur=()=>{held.clear()};
 $('#act').onclick=()=>{if(!insp&&!mv){const f=front();if(f==='gb'){openGB();return}if(f==='ex'){held.clear();$('#ex').showModal();return}}if(mv&&!insp){const k=front();if(k&&moveOK(k))doMove(k);else toast('Questa parete non è disponibile.');return}const k=insp||front();if(!k)return;if(insp||!art[k]?.length)show(k);else inspect(k)};
 /* visione ravvicinata di un'opera */
 function inspUI(){$('#bmov').hidden=!(insp&&!ro);$('#pad').hidden=!!insp;$('#back').hidden=!insp;$('#bmod').hidden=!(insp&&!ro);$('#stage').classList.toggle('insp',!!insp)}
-function camTo(to,ms){const f={...cam},eh0=eyeH,eh1=to.h==null?EYE:to.h,z0=iz,z1=to.z||1,l0={y:look.y,p:look.p},t0=performance.now();let da=to.a-f.a;da=Math.atan2(Math.sin(da),Math.cos(da));cancelAnimationFrame(lookRaf);anim=true;hud();
-requestAnimationFrame(function st(t){const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;cam.x=f.x+(to.x-f.x)*e;cam.y=f.y+(to.y-f.y)*e;cam.a=f.a+da*e;look.y=l0.y*(1-e);look.p=l0.p+((to.p||0)-l0.p)*e;iz=z0+(z1-z0)*e;eyeH=eh0+(eh1-eh0)*e;camera.zoom=iz;camera.updateProjectionMatrix();render3();if(p<1)requestAnimationFrame(st);else{iz=z1;eyeH=eh1;camera.zoom=iz;camera.updateProjectionMatrix();cam.x=to.x;cam.y=to.y;cam.a=to.a;look.y=0;look.p=to.p||0;anim=false;lastT=0;hud()}})}
+function camTo(to,ms){const f={...cam},eh0=eyeH,eh1=to.h==null?EYE:to.h,z0=iz,z1=to.z||1,l0={y:look.y,p:look.p},t0=performance.now();let da=to.a-f.a;da=Math.atan2(Math.sin(da),Math.cos(da));cancelAnimationFrame(lookRaf);anim=true;prMove();hud();
+requestAnimationFrame(function st(t){const p=Math.min(1,(t-t0)/ms),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;cam.x=f.x+(to.x-f.x)*e;cam.y=f.y+(to.y-f.y)*e;cam.a=f.a+da*e;look.y=l0.y*(1-e);look.p=l0.p+((to.p||0)-l0.p)*e;iz=z0+(z1-z0)*e;eyeH=eh0+(eh1-eh0)*e;camera.zoom=iz;camera.updateProjectionMatrix();render3();perf(t);if(p<1)requestAnimationFrame(st);else{prSettle();iz=z1;eyeH=eh1;camera.zoom=iz;camera.updateProjectionMatrix();cam.x=to.x;cam.y=to.y;cam.a=to.a;look.y=0;look.p=to.p||0;anim=false;lastT=0;hud()}})}
 function inspect(k){if(anim||insp||!R3||!cam||!faceOk(k))return;const[x,y,s]=k.split(',').map(Number),nx=DX[s],nz=DY[s],tv=Math.tan(camera.fov*Math.PI/360),WN=fw(k),TV=faceV(k),d=Math.min(.95+.5*(WN-1)+.5*TV,Math.max(.45,[.5,.64,.9][TV]/tv,.42*WN/(tv*camera.aspect))),a=Math.atan2(-nz,-nx),cx=x+.5+nx*(.5+d)+nz*(WN-1)/2,cy=y+.5+nz*(.5+d)-nx*(WN-1)/2;
 ret={x:cam.x,y:cam.y,a:cam.a};insp=k;inspUI();const it=art[k]||[],sp=it.length&&it.every(i=>i.k==='sign')?Math.min(.6,Math.atan2(1.1-EYE,d)):0,hh=it.length&&!it.every(i=>i.k==='sign')&&artC[k]!=null?artC[k]:EYE;camTo({x:cx+Math.cos(a)*(.35+.14*d),y:cy+Math.sin(a)*(.35+.14*d),a,p:sp,h:hh},1000)}
 function backInsp(){if(!insp||anim)return;if($('#d').open)$('#d').close();const to=ret;insp=null;inspUI();camTo(to,1000)}

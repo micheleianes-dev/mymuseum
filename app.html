@@ -770,7 +770,7 @@ const o0=rm[0],props={...tailProps};let st={x:o0.rx+Math.floor(o0.w/2),y:o0.ry+M
 if(o0.exit){const d=o0.exit.d,fx=DX[d],fy=DY[d],rx=-fy,ry=fx,cx=o0.rx+Math.floor(o0.w/2),cy=o0.ry+Math.floor(o0.h/2),[gx,gy]=o0.exit.cells[0],ok=(x,y)=>map[y]?.[x]===0&&roomAt[y][x]===0;
 props[gx+','+gy]={t:'gate',d};
 const back=[cx,cy];if(ok(...back))st={x:back[0],y:back[1],d};else st={x:cx-fx,y:cy-fy,d};
-const dk=[[st.x+rx+fx,st.y+ry+fy],[st.x+rx,st.y+ry]];dk.forEach(([x,y],i)=>{if(ok(x,y)&&!(x===st.x&&y===st.y))props[x+','+y]={t:'desk',d:(d+3)%4,m:i===0}})}
+const dk=[[st.x+rx+2*fx,st.y+ry+2*fy],[st.x+rx+fx,st.y+ry+fy]];dk.forEach(([x,y],i)=>{if(ok(x,y)&&!(x===st.x&&y===st.y))props[x+','+y]={t:'desk',d:(d+3)%4,m:i===0}})}
 lastPlan=title;return{N:n,map,start:st,col,def:{wall:CL.wall,floor:CL.floor,ceil:CL.ceil,...(M.fonts&&(M.fonts.ti||M.fonts.tx)?{fonts:{ti:M.fonts.ti||'',tx:M.fonts.tx||''}}:{}),...(M.mats&&Object.keys(M.mats).length?{mat:{...M.mats}}:{}),...(M.art&&Object.keys(M.art).length?{art:{...M.art}}:{})},deco:{arrows,ropes:{},lights,rv:2,cc,props},sty,art,rooms:R}}
 /* interfaccia */
 const dom=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k==='class'?e.className=a[k]:e.setAttribute(k,a[k]);for(const x of c.flat())if(x!=null)e.append(x);return e};
